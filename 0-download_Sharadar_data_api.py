@@ -28,13 +28,27 @@ import pandas as pd
 import requests
 from timeit import default_timer as timer
 
-# --- User-Defined Imports ---
-# The API key lives in config.py. QUANDL_TOKEN is the Nasdaq Data Link key
-# (Quandl is Nasdaq Data Link's former name).
-try:
-    from config import NASDAQ_API_KEY
-except ImportError:
-    from config import QUANDL_TOKEN as NASDAQ_API_KEY
+# --- Credentials ---
+# The API key lives in .env one directory above this repository.
+# QUANDL_TOKEN is accepted as an alias (Quandl is Nasdaq Data Link's former name).
+def load_env_file(path):
+    """Minimal .env loader (KEY=VALUE lines, # comments, optional quotes).
+    Real environment variables take precedence over the file."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_env_file(ENV_PATH)
+NASDAQ_API_KEY = os.environ.get("NASDAQ_API_KEY") or os.environ.get("QUANDL_TOKEN")
 
 start = timer()
 
@@ -223,7 +237,7 @@ def download_all_and_unzip(export_links, perform_unzip):
 start_time = time.perf_counter()
 
 if not NASDAQ_API_KEY:
-    print("🚨 Error: No Nasdaq Data Link API key found. Set NASDAQ_API_KEY (or QUANDL_TOKEN) in config.py.")
+    print(f"🚨 Error: No Nasdaq Data Link API key found. Set NASDAQ_API_KEY (or QUANDL_TOKEN) in {ENV_PATH}.")
 else:
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     output_folder_path.mkdir(parents=True, exist_ok=True)
