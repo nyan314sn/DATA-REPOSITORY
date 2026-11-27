@@ -24,7 +24,8 @@ venv/
 data/
 old/
 logs/
-Output Folder/
+Output_Folder/
+Input_Folder/
 
 # Log files
 *.log

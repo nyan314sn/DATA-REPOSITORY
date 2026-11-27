@@ -29,7 +29,6 @@ from selenium.common.exceptions import TimeoutException, WebDriverException
 import argparse
 import yaml
 # --- User-Defined Imports ---
-from config import NASDAQ_EMAIL, NASDAQ_PASSWORD
 from timeit import default_timer as timer
 import sys 
 
@@ -58,8 +57,27 @@ DATASETS_TO_DOWNLOAD = [
     'SHARADAR/ACTIONS', 'SHARADAR/SFP', 'SHARADAR/METRICS'
 ]
 
-EMAIL = NASDAQ_EMAIL
-PASSWORD = NASDAQ_PASSWORD
+def load_env_file(path):
+    """Minimal .env loader (KEY=VALUE lines, # comments, optional quotes).
+    Real environment variables take precedence over the file."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+# Credentials live in .env one directory above this repository.
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_env_file(ENV_PATH)
+
+EMAIL = os.environ.get("NASDAQ_EMAIL")
+PASSWORD = os.environ.get("NASDAQ_PASSWORD")
 
 # manual url https://data.nasdaq.com/databases/SFA/usage/export
 LOGIN_URL = 'https://data.nasdaq.com/login'
@@ -340,7 +358,7 @@ def monitor_downloads_and_unzip(perform_unzip):
 start_time = time.perf_counter()
 
 if not EMAIL or not PASSWORD or EMAIL == "your_email@example.com":
-    print("🚨 Error: Please update NASDAQ_EMAIL and NASDAQ_PASSWORD in your config.py file before running.")
+    print(f"🚨 Error: Please set NASDAQ_EMAIL and NASDAQ_PASSWORD in {ENV_PATH} before running.")
 else:
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
     output_folder_path.mkdir(parents=True, exist_ok=True)
