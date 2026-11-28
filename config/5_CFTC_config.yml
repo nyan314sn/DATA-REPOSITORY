@@ -1,0 +1,49 @@
+# =====================================================================
+# CFTC Commitments of Traders downloads  (scripts/sources/5_CFTC/)
+# =====================================================================
+#   1-download_CFTC.py   CFTC's yearly zip files, as delivered -> Output_Folder/5_CFTC/raw/
+#
+# No key needed. CFTC publishes one zip per report type and year (all markets), plus one
+# bundle of the early years. The current year's file is rewritten every Friday; past years
+# rarely change. Each file is re-downloaded only when its Last-Modified / size changes.
+# Positions only: CFTC data has no prices (curve shape comes from 4_EIA).
+
+settings:
+  output_folder: "5_CFTC"
+  base_url: https://www.cftc.gov/files/dea/history
+  markets_list: 5_CFTC_markets.csv     # in config/; markets of interest (all markets are downloaded)
+  requests_per_second: 1
+  retry_waits: [10, 30, 60, 120]
+  recheck_years: 2                     # HEAD-check only the latest N yearly files once held
+
+reports:
+  legacy:                              # Legacy futures-only report (commercial / non-commercial)
+    history: deacot1986_2016.zip
+    yearly: "deacot{year}.zip"
+    first_year: 2017
+  disaggregated:                       # Producer/merchant, swap dealers, managed money (commodities)
+    history: fut_disagg_txt_hist_2006_2016.zip
+    yearly: "fut_disagg_txt_{year}.zip"
+    first_year: 2017
+  financial:                           # Traders in Financial Futures (rates, FX, equity indexes)
+    history: fin_fut_txt_2006_2016.zip
+    yearly: "fut_fin_txt_{year}.zip"
+    first_year: 2017
+
+# Source documentation, saved as delivered to Output_Folder/5_CFTC/raw/_docs/ on every run
+# (a changed file's previous version is kept in _docs/_archive/<date>/).
+docs:
+  - {name: "Explanatory notes (legacy report)", file: legacy_explanatory_notes.html,
+     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ExplanatoryNotes/index.htm"}
+  - {name: "Explanatory notes (disaggregated report)", file: disaggregated_explanatory_notes.html,
+     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/DisaggregatedExplanatoryNotes/index.htm"}
+  - {name: "Disaggregated report explanatory notes (PDF)", file: disaggregated_explanatory_notes.pdf,
+     url: "https://www.cftc.gov/idc/groups/public/@commitmentsoftraders/documents/file/disaggregatedcotexplanatorynot.pdf"}
+  - {name: "Traders in Financial Futures explanatory notes (PDF)", file: tff_explanatory_notes.pdf,
+     url: "https://www.cftc.gov/idc/groups/public/@commitmentsoftraders/documents/file/tfmexplanatorynotes.pdf"}
+  - {name: "Variable names, legacy files", file: variables_legacy.html,
+     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalViewable/cotvariableslegacy.html"}
+  - {name: "Variable names, TFF files", file: variables_tff.html,
+     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalViewable/cotvariablestfm.html"}
+  - {name: "Historical compressed files index", file: historical_compressed_index.html,
+     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm"}

@@ -10,10 +10,14 @@ in meta/bulk_manifest.json). It is streamed to a .part file, checked (size; zip 
 open), and only then replaces the previous copy, so a failed download never leaves a broken
 file. Bulk files are not archived: each fact and filing inside carries its own filing date.
 
+SEC's documentation (API formats, EDGAR archive layout, XBRL taxonomies, form instructions;
+`docs:` in config/2_EDGAR_config.yml) is saved as delivered to raw/_docs/ on every full run;
+a changed file's previous version is kept in raw/_docs/_archive/<date>/.
+
 Usage (from the repo root):
-  python 2_EDGAR/1-download_bulk.py              # refresh whatever SEC has updated
-  python 2_EDGAR/1-download_bulk.py --force      # re-download everything
-  python 2_EDGAR/1-download_bulk.py --only submissions
+  python scripts/sources/2_EDGAR/1-download_bulk.py              # refresh whatever SEC has updated
+  python scripts/sources/2_EDGAR/1-download_bulk.py --force      # re-download everything
+  python scripts/sources/2_EDGAR/1-download_bulk.py --only submissions
 """
 import argparse
 import datetime as dt
@@ -23,7 +27,15 @@ import sys
 import time
 import zipfile
 
+from pathlib import Path
+
 from edgar_common import SEC, load_config, output_dirs
+
+for _p in Path(__file__).resolve().parents:          # find scripts/ (it holds common/)
+    if (_p / "common" / "repo.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+from common.repo import Manifest, fetch_docs  # noqa: E402
 
 
 def main():
@@ -91,6 +103,9 @@ def main():
         except Exception as e:
             print(f"[FAIL] {name}: {str(e).splitlines()[0]}")
             failed.append(name)
+    if not args.only:   # source documentation (`docs:` in the config) -> raw/_docs/
+        failed += fetch_docs(sec, dirs["root"] / "raw" / "_docs", edgar.get("docs") or [],
+                             Manifest(dirs["meta"] / "docs_manifest.json"))
     if failed:
         sys.exit(f"Failed: {failed}. Rerun to retry.")
 

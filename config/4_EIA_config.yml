@@ -1,0 +1,23 @@
+# =====================================================================
+# EIA downloads  (scripts/sources/4_EIA/)
+# =====================================================================
+#   1-download_EIA.py   raw API v2 responses -> Output_Folder/4_EIA/raw/
+#
+# API key: EIA_API_KEY in the .env one directory above the repository.
+# Which series: config/4_EIA_series.csv, IDs in EIA's "series id" form (PET.RWTC.D,
+# NG.RNGWHHD.D, STEO.WTIPUUS.M, ...), fetched through the API v2 /seriesid/ route.
+#
+# EIA has no cheap "last updated" stamp per series, so every series is fetched on each run
+# and a file is rewritten only when its data changed. Series flagged `archive: yes` (the
+# STEO forecasts) keep the previous version in raw/_archive/<date it was downloaded>/, so
+# every STEO release is kept: history + forecast as published that month.
+# Note: EIA stopped publishing NYMEX futures prices after 2024-04-05.
+
+settings:
+  output_folder: "4_EIA"
+  api_key_env: EIA_API_KEY
+  series_list: 4_EIA_series.csv        # in config/
+  api_base: https://api.eia.gov/v2
+  requests_per_second: 2
+  retry_waits: [10, 30, 60, 120]
+  page_length: 5000                    # EIA's maximum rows per request

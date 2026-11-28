@@ -17,8 +17,9 @@ from pathlib import Path
 import yaml
 from dotenv import find_dotenv, load_dotenv
 
-SCRIPT_DIR = Path(__file__).resolve().parent          # .../DATA-REPOSITORY/2_EDGAR
-REPO_DIR = SCRIPT_DIR.parent                           # .../DATA-REPOSITORY
+SCRIPT_DIR = Path(__file__).resolve().parent          # .../scripts/sources/2_EDGAR
+REPO_DIR = next(p for p in Path(__file__).resolve().parents
+                if (p / "config" / "local_config.yml").exists())   # .../DATA-REPOSITORY
 
 load_dotenv(find_dotenv() or find_dotenv(usecwd=True))  # nearest .env upward (D:/Project/.env)
 

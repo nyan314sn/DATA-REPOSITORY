@@ -1,0 +1,23 @@
+contract_code,name,owner_roles,sectors
+067651,WTI crude oil (NYMEX),sector.oil_gas;risk_manager;economist,oil_gas;chemicals;transportation
+06765T,Brent crude last day (NYMEX; ICE Brent is not CFTC-reported),sector.oil_gas;risk_manager,oil_gas
+023651,Henry Hub natural gas (NYMEX),sector.oil_gas;sector.utilities;risk_manager,oil_gas;utilities;chemicals
+111659,RBOB gasoline (NYMEX),sector.oil_gas;risk_manager,oil_gas
+022651,NY Harbor ULSD (NYMEX),sector.oil_gas;sector.transportation;risk_manager,oil_gas;transportation
+085692,Copper (COMEX),sector.mining_metals;sector.machinery_electrical;economist;risk_manager,mining_metals;machinery_electrical;construction_materials_packaging
+191693,Aluminum Midwest premium (COMEX),sector.mining_metals;risk_manager,mining_metals;autos;construction_materials_packaging
+192651,Hot-rolled coil steel (COMEX),sector.mining_metals;sector.machinery_electrical;sector.autos;risk_manager,mining_metals;machinery_electrical;autos
+189691,Lithium hydroxide (COMEX),sector.mining_metals;sector.autos;risk_manager,mining_metals;autos
+088691,Gold (COMEX),sector.mining_metals;economist;risk_manager,mining_metals
+084691,Silver (COMEX),sector.mining_metals;risk_manager,mining_metals
+076651,Platinum (NYMEX),sector.mining_metals;sector.autos;risk_manager,mining_metals;autos
+075651,Palladium (NYMEX),sector.mining_metals;sector.autos;risk_manager,mining_metals;autos
+058644,Lumber (CME),sector.construction_materials_packaging;risk_manager,construction_materials_packaging;reits
+002602,Corn (CBOT),sector.food_bev_tobacco;sector.chemicals;risk_manager,food_bev_tobacco;chemicals
+005602,Soybeans (CBOT),sector.food_bev_tobacco;risk_manager,food_bev_tobacco
+001602,Wheat SRW (CBOT),sector.food_bev_tobacco;risk_manager,food_bev_tobacco;household_grocery_clubs
+080732,Sugar No. 11 (ICE US),sector.food_bev_tobacco;risk_manager,food_bev_tobacco
+083731,Coffee C (ICE US),sector.food_bev_tobacco;sector.restaurants_hotels_leisure;risk_manager,food_bev_tobacco;restaurants_hotels_leisure
+033661,Cotton No. 2 (ICE US),sector.retail_ecommerce;risk_manager,retail_ecommerce;household_grocery_clubs
+057642,Live cattle (CME),sector.food_bev_tobacco;sector.restaurants_hotels_leisure;risk_manager,food_bev_tobacco;restaurants_hotels_leisure
+054642,Lean hogs (CME),sector.food_bev_tobacco;risk_manager,food_bev_tobacco

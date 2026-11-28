@@ -46,7 +46,8 @@ def load_env_file(path):
             value = value[1:-1]
         os.environ.setdefault(key, value)
 
-REPO_DIR = Path(__file__).resolve().parent.parent   # .../DATA-REPOSITORY (script is in 0_Sharadar/)
+REPO_DIR = next(p for p in Path(__file__).resolve().parents
+                if (p / "config" / "local_config.yml").exists())   # .../DATA-REPOSITORY
 ENV_PATH = REPO_DIR.parent / ".env"
 load_env_file(ENV_PATH)
 NASDAQ_API_KEY = os.environ.get("NASDAQ_API_KEY") or os.environ.get("QUANDL_TOKEN")

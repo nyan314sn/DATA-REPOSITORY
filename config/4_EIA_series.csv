@@ -1,0 +1,55 @@
+series_id,description,frequency,owner_roles,sectors,check_history,archive,note
+PET.RWTC.D,WTI crude spot price (Cushing),daily,economist;sector.oil_gas,oil_gas;chemicals;transportation,yes,no,from Project-15-Atlas list
+PET.RBRTE.D,Brent crude spot price,daily,economist;sector.oil_gas,oil_gas;chemicals;transportation,yes,no,from Project-15-Atlas list
+NG.RNGWHHD.D,Henry Hub natural gas spot price,daily,economist;sector.oil_gas;sector.utilities,oil_gas;chemicals;utilities,yes,no,from Project-15-Atlas list
+PET.EER_EPMRU_PF4_RGC_DPG.D,Gulf Coast conventional gasoline spot price,daily,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.EER_EPD2DXL0_PF4_RGC_DPG.D,Gulf Coast ultra-low sulfur diesel spot price,daily,sector.oil_gas,oil_gas;transportation,yes,no,from Project-15-Atlas list
+PET.EER_EPJK_PF4_RGC_DPG.D,Gulf Coast kerosene-type jet fuel spot price,daily,sector.oil_gas;sector.transportation,oil_gas;transportation,yes,no,from Project-15-Atlas list
+PET.WPULEUS3.W,US refinery utilization (percent of operable capacity),weekly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.WCESTUS1.W,US commercial crude oil stocks excluding SPR,weekly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.WGTSTUS1.W,US total motor gasoline stocks,weekly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.WDISTUS1.W,US distillate fuel oil stocks,weekly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.WCRFPUS2.W,US field production of crude oil (weekly estimate),weekly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+PET.WRPUPUS2.W,US total petroleum products supplied,weekly,sector.oil_gas;economist,oil_gas,yes,no,from Project-15-Atlas list
+PET.MCRFPUS2.M,US field production of crude oil (monthly),monthly,sector.oil_gas,oil_gas,yes,no,from Project-15-Atlas list
+NG.NW2_EPG0_SWO_R48_BCF.W,Lower 48 working gas in underground storage,weekly,sector.oil_gas;sector.utilities,oil_gas;utilities,yes,no,from Project-15-Atlas list
+PET.EMM_EPMR_PTE_NUS_DPG.W,US regular gasoline retail price,weekly,economist;sector.household_grocery_clubs,oil_gas;retail_ecommerce;household_grocery_clubs,yes,no,from Project-15-Atlas list
+PET.EMD_EPD2D_PTE_NUS_DPG.W,US on-highway diesel retail price,weekly,sector.transportation,oil_gas;transportation,yes,no,from Project-15-Atlas list
+STEO.PAPR_WORLD.M,STEO world petroleum and liquids production (history + forecast),monthly,sector.oil_gas;economist,oil_gas,no,yes,"from Project-15-Atlas list; STEO history + forecast, each release archived"
+STEO.PATC_WORLD.M,STEO world petroleum and liquids consumption (history + forecast),monthly,sector.oil_gas;economist,oil_gas,no,yes,"from Project-15-Atlas list; STEO history + forecast, each release archived"
+STEO.COPRPUS.M,STEO US crude oil production (history + forecast),monthly,sector.oil_gas,oil_gas,no,yes,"from Project-15-Atlas list; STEO history + forecast, each release archived"
+STEO.WTIPUUS.M,STEO WTI spot price (history + forecast),monthly,sector.oil_gas;economist,oil_gas,no,yes,"from Project-15-Atlas list; STEO history + forecast, each release archived"
+STEO.BREPUUS.M,STEO Brent spot price (history + forecast),monthly,sector.oil_gas;economist,oil_gas,no,yes,"from Project-15-Atlas list; STEO history + forecast, each release archived"
+PET.RCLC1.D,NYMEX WTI futures contract 1,daily,sector.oil_gas,oil_gas,yes,no,doc s2: curve shape; EIA stopped publishing futures after 2024-04-05
+PET.RCLC2.D,NYMEX WTI futures contract 2,daily,sector.oil_gas,oil_gas,yes,no,doc s2: curve shape (ends 2024-04)
+PET.RCLC3.D,NYMEX WTI futures contract 3,daily,sector.oil_gas,oil_gas,yes,no,doc s2: curve shape (ends 2024-04)
+PET.RCLC4.D,NYMEX WTI futures contract 4,daily,sector.oil_gas,oil_gas,yes,no,doc s2: curve shape (ends 2024-04)
+NG.RNGC1.D,NYMEX Henry Hub futures contract 1,daily,sector.oil_gas,oil_gas;utilities,yes,no,doc s2: curve shape (ends 2024-04)
+NG.RNGC2.D,NYMEX Henry Hub futures contract 2,daily,sector.oil_gas,oil_gas;utilities,yes,no,doc s2: curve shape (ends 2024-04)
+NG.RNGC3.D,NYMEX Henry Hub futures contract 3,daily,sector.oil_gas,oil_gas;utilities,yes,no,doc s2: curve shape (ends 2024-04)
+NG.RNGC4.D,NYMEX Henry Hub futures contract 4,daily,sector.oil_gas,oil_gas;utilities,yes,no,doc s2: curve shape (ends 2024-04)
+PET.EER_EPMRR_PE1_Y35NY_DPG.D,NYMEX RBOB gasoline futures contract 1,daily,sector.oil_gas,oil_gas,yes,no,doc s2 (ends 2024-04)
+PET.EER_EPD2F_PE1_Y35NY_DPG.D,NYMEX heating oil futures contract 1,daily,sector.oil_gas,oil_gas,yes,no,doc s2 (ends 2024-04)
+PET.EER_EPMRU_PF4_Y35NY_DPG.D,New York Harbor conventional gasoline spot price,daily,sector.oil_gas,oil_gas,yes,no,doc s2: NY 3-2-1 crack spread input
+PET.EER_EPD2DXL0_PF4_Y35NY_DPG.D,New York Harbor ULSD spot price,daily,sector.oil_gas,oil_gas;transportation,yes,no,doc s2: NY 3-2-1 crack spread input
+PET.EER_EPD2F_PF4_Y35NY_DPG.D,New York Harbor No. 2 heating oil spot price,daily,sector.oil_gas,oil_gas,yes,no,doc s2: long-history distillate for crack spreads
+PET.EER_EPLLPA_PF4_Y44MB_DPG.D,Mont Belvieu propane spot price,daily,sector.chemicals,chemicals;oil_gas,yes,no,doc s3: cracker feedstock
+PET.R0000____3.M,US crude composite refiner acquisition cost,monthly,sector.oil_gas,oil_gas,yes,no,doc s2: refiner feedstock cost
+PET.R1300____3.M,US imported crude refiner acquisition cost,monthly,sector.oil_gas,oil_gas,yes,no,doc s2
+PET.IMX2810008.M,Landed cost of Mexican Maya crude (heavy sour),monthly,sector.oil_gas,oil_gas,yes,no,doc s2: light-heavy / sweet-sour differential
+PET.ICA2440008.M,Landed cost of Canadian Bow River heavy crude,monthly,sector.oil_gas,oil_gas,yes,no,doc s2: heavy crude differential
+PET.ISA4990008.M,Landed cost of Saudi Arabian Light crude,monthly,sector.oil_gas,oil_gas,yes,no,doc s2: medium sour benchmark
+PET.I000000204.M,"FOB cost of imported crude, API gravity 20 or less",monthly,sector.oil_gas,oil_gas,yes,no,doc s2: quality differential (heavy leg)
+PET.I000000454.M,"FOB cost of imported crude, API gravity 40.1 to 45",monthly,sector.oil_gas,oil_gas,yes,no,doc s2: quality differential (light leg)
+PET.MOCLEUS2.M,US operable crude distillation capacity,monthly,sector.oil_gas,oil_gas,yes,no,doc s2: refining capacity additions
+PET.8_NA_8D0_NUS_5.A,US operable atmospheric distillation capacity (annual),annual,sector.oil_gas,oil_gas,yes,no,doc s2: refining capacity additions
+ELEC.PRICE.US-ALL.M,"US average retail electricity price, all sectors",monthly,sector.utilities,utilities,yes,no,doc s8
+ELEC.PRICE.US-IND.M,"US average retail electricity price, industrial",monthly,sector.utilities,utilities;mining_metals;chemicals;construction_materials_packaging,yes,no,doc s3: smelting and kiln power cost
+ELEC.GEN.ALL-US-99.M,"US net electricity generation, all fuels",monthly,sector.utilities,utilities,yes,no,doc s8: load growth
+NG.N3045US2.M,US natural gas deliveries to electric power,monthly,sector.utilities,utilities;oil_gas,yes,no,doc s8: gas as marginal power fuel
+STEO.RIGSPM.M,STEO Permian active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,"doc s2: rig count (Baker Hughes based, free via EIA)"
+STEO.RIGSBK.M,STEO Bakken active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,doc s2: rig count
+STEO.RIGSEF.M,STEO Eagle Ford active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,doc s2: rig count
+STEO.RIGSHA.M,STEO Haynesville active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,doc s2: rig count
+STEO.RIGSAP.M,STEO Appalachia active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,doc s2: rig count
+STEO.RIGSR48.M,STEO rest of Lower 48 active rigs,monthly,sector.oil_gas,oil_gas,yes,yes,doc s2: rig count

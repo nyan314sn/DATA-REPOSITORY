@@ -1,5 +1,5 @@
 # =====================================================================
-# SEC EDGAR downloads  (2_EDGAR/)
+# SEC EDGAR downloads  (scripts/sources/2_EDGAR/)
 # =====================================================================
 # Run in order (each step can be rerun; nothing is re-downloaded unnecessarily):
 #   1-download_bulk.py      submissions.zip, companyfacts.zip, company_tickers_exchange.json
@@ -66,3 +66,18 @@ filings:
           10-Q, 10-Q/A, 10-QT, 10-QT/A, 10QSB, 10QSB/A,
           20-F, 20-F/A, 40-F, 40-F/A]
   start_date: null               # e.g. "2000-01-01"; null = all history on EDGAR (1993+)
+
+# Source documentation, saved as delivered to Output_Folder/2_EDGAR/raw/_docs/ by
+# 1-download_bulk.py on every full run (a changed file's previous version is kept in
+# _docs/_archive/<date>/). Covers the bulk-file formats and the forms we download.
+docs:
+  - {name: "EDGAR APIs (submissions, companyfacts formats)", file: edgar_apis.html,
+     url: "https://www.sec.gov/search-filings/edgar-application-programming-interfaces"}
+  - {name: "Accessing EDGAR data (archive layout, fair access)", file: accessing_edgar_data.html,
+     url: "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data"}
+  - {name: "XBRL taxonomies for operating companies", file: xbrl_taxonomies.html,
+     url: "https://www.sec.gov/data-research/standard-taxonomies/operating-companies"}
+  - {name: "Form 10-K instructions", file: form10-k.pdf, url: "https://www.sec.gov/files/form10-k.pdf"}
+  - {name: "Form 10-Q instructions", file: form10-q.pdf, url: "https://www.sec.gov/files/form10-q.pdf"}
+  - {name: "Form 20-F instructions", file: form20-f.pdf, url: "https://www.sec.gov/files/form20-f.pdf"}
+  - {name: "Form 40-F instructions", file: form40-f.pdf, url: "https://www.sec.gov/files/form40-f.pdf"}

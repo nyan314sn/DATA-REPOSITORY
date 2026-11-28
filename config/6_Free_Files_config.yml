@@ -1,0 +1,65 @@
+#:==================================================================
+#:==   Free files from public websites (scripts/sources/6_Free_Files/)           :==
+#:==================================================================
+# 1-download_files.py   files exactly as delivered -> Output_Folder/6_Free_Files/raw/<name>/
+#
+# Entry kinds:
+#   year_template  one file per year and per file name; past years are skipped once held,
+#                  the newest `recheck_years` years are rechecked (HEAD Last-Modified / size)
+#   snapshot       one URL; a dated copy is kept whenever the content changes (hash), so
+#                  earlier editions stay available (point-in-time)
+#   page_link      fetch `page`, take the newest link matching `link_regex`, store it under
+#                  its own file name if we don't hold it yet
+
+settings:
+  output_folder: "6_Free_Files"
+  requests_per_second: 2
+  retry_waits: [10, 30, 60]
+  user_agent: "DATA-REPOSITORY research downloader (personal, non-commercial)"
+
+files:
+  noaa_degree_days:              # NOAA CPC population-weighted heating/cooling degree days, daily
+    kind: year_template
+    url: "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/{year}/{file}"
+    files: [Population.Heating.txt, Population.Cooling.txt]
+    start_year: 1981
+    recheck_years: 2             # current and previous year
+
+  fda_orange_book:               # FDA Orange Book data files (products, patents, exclusivity), monthly
+    kind: snapshot
+    url: "https://www.fda.gov/media/76860/download?attachment"
+    file: orange_book.zip        # stored as <YYYY-MM-DD>_orange_book.zip
+
+  wsts_billings:                 # WSTS historical billings (semiconductor sales by region), monthly
+    kind: page_link
+    page: "https://www.wsts.org/67/Historical-Billings-Report"
+    link_regex: 'href="([^"]*WSTS-Historical-Billings-Report[^"]*\.xlsx)"'
+
+  manheim_uvvi:                  # Manheim Used Vehicle Value Index, monthly
+    kind: page_link
+    page: "https://site.manheim.com/en/services/consulting/used-vehicle-value-index.html"
+    link_regex: 'href="([^"]*Manheim-Used-Vehicle-Value-Index\.xlsx)"'
+
+# Source documentation, saved as delivered to Output_Folder/6_Free_Files/raw/_docs/<source>/
+# on every run (a changed file's previous version is kept in _docs/<source>/_archive/<date>/).
+docs:
+  - {name: "NOAA CPC degree days: product page", file: noaa_degree_days/degree_days_page.html,
+     url: "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/cdus/degree_days/"}
+  - {name: "NOAA CPC degree days: daily data directory", file: noaa_degree_days/daily_data_index.html,
+     url: "https://ftp.cpc.ncep.noaa.gov/htdocs/degree_days/weighted/daily_data/"}
+  - {name: "FDA Orange Book data files (field definitions)", file: fda_orange_book/data_files_page.html,
+     url: "https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files"}
+  - {name: "FDA Orange Book preface", file: fda_orange_book/preface.html,
+     url: "https://www.fda.gov/drugs/development-approval-process-drugs/orange-book-preface"}
+  - {name: "FDA Orange Book appendix C: uniform terms", file: fda_orange_book/appendix_c_uniform_terms.pdf,
+     url: "https://www.fda.gov/media/71523/download?attachment"}
+  - {name: "FDA patent use codes and definitions", file: fda_orange_book/patent_use_codes.html,
+     url: "https://www.accessdata.fda.gov/scripts/cder/ob/results_patent.cfm"}
+  - {name: "FDA exclusivity codes and definitions", file: fda_orange_book/exclusivity_codes.html,
+     url: "https://www.accessdata.fda.gov/scripts/cder/ob/results_exclusivity.cfm"}
+  - {name: "WSTS historical billings report page", file: wsts_billings/report_page.html,
+     url: "https://www.wsts.org/67/Historical-Billings-Report"}
+  - {name: "Manheim index page", file: manheim_uvvi/index_page.html,
+     url: "https://site.manheim.com/en/services/consulting/used-vehicle-value-index.html"}
+  - {name: "Manheim index methodology (PDF)", file: manheim_uvvi/methodology.pdf,
+     url: "https://site.manheim.com/wp-content/uploads/sites/2/2024/02/Used-Vehicle-Summary-Methodology.pdf"}

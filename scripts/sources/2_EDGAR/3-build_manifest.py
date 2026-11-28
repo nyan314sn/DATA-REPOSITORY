@@ -6,7 +6,7 @@ CIK##########.json holds recent filings; CIK##########-submissions-NNN.json file
 older ones) and keeps the forms listed under `filings.forms` in the config.
 
 Usage (from the repo root):
-  python 2_EDGAR/3-build_manifest.py
+  python scripts/sources/2_EDGAR/3-build_manifest.py
 """
 import json
 import sys
@@ -29,7 +29,7 @@ def main():
 
     uni_path = dirs["meta"] / "universe.csv"
     if not uni_path.exists():
-        sys.exit("meta/universe.csv missing: run 2_EDGAR/2-build_universe.py first.")
+        sys.exit("meta/universe.csv missing: run scripts/sources/2_EDGAR/2-build_universe.py first.")
     ciks = set(pd.read_csv(uni_path, usecols=["cik"]).cik.astype(int))
 
     t0 = time.time()

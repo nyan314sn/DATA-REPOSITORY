@@ -23,7 +23,7 @@ alone and warns. When CRSP data is available it also reports how much of CRSP's 
 set the SEC rule covers on its own.
 
 Usage (from the repo root):
-  python 2_EDGAR/2-build_universe.py
+  python scripts/sources/2_EDGAR/2-build_universe.py
 """
 import json
 import sys
@@ -124,7 +124,7 @@ def main():
 
     sub_path = dirs["bulk"] / "submissions.zip"
     if not sub_path.exists():
-        sys.exit("submissions.zip missing: run 2_EDGAR/1-download_bulk.py first.")
+        sys.exit("submissions.zip missing: run scripts/sources/2_EDGAR/1-download_bulk.py first.")
 
     # Pass 1: every submission file -> listed now? / first listing-evidence filing
     t0 = time.time()

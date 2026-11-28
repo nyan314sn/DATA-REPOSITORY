@@ -17,8 +17,8 @@ Writes meta/integrity_report.csv (one row per problem file).
             them again. Files that are merely not in the manifest are never deleted.
 
 Usage (from the repo root):
-  python 2_EDGAR/check_filings.py                    # report only
-  python 2_EDGAR/check_filings.py --repair --delete  # fix what can be fixed
+  python scripts/sources/2_EDGAR/check_filings.py                    # report only
+  python scripts/sources/2_EDGAR/check_filings.py --repair --delete  # fix what can be fixed
 """
 import argparse
 import gzip
@@ -136,7 +136,7 @@ def main():
         for f in bad:
             os.remove(f)
         print(f"deleted {len(bad):,} damaged files / error pages"
-              + ("; rerun 2_EDGAR/4-download_filings.py to fetch them again" if bad else ""))
+              + ("; rerun scripts/sources/2_EDGAR/4-download_filings.py to fetch them again" if bad else ""))
 
 
 if __name__ == "__main__":

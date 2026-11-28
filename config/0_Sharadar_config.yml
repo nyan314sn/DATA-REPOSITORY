@@ -1,5 +1,5 @@
 #:==================================================================
-#:==   Sharadar downloads (0_Sharadar/0-download_Sharadar_data*.py) :==
+#:==   Sharadar downloads (scripts/sources/0_Sharadar/0-download_Sharadar_data*.py) :==
 #:==================================================================
 # Paths (output_path) come from config/local_config.yml; credentials from the .env
 # one directory above the repository.

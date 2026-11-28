@@ -17,8 +17,14 @@ input_paths:
 # Save all intermediate and final outputs to your "Output_Folder"
 output_path: "Output_Folder/"
 input_path: "Input_Folder/"
+processed_path: "Output_Folder/Processed/"   # processed data; other projects read it, never write
 
 # --- Script-Specific Settings ---
 # Each data source has its own config file in this folder:
-#   0_Sharadar_config.yml   (0_Sharadar/)
-#   1_WRDS_config.yml       (1_WRDS/)
+#   0_Sharadar_config.yml   (scripts/sources/0_Sharadar/)
+#   1_WRDS_config.yml       (scripts/sources/1_WRDS/)
+#   2_EDGAR_config.yml      (scripts/sources/2_EDGAR/)
+#   3_FRED_config.yml       (scripts/sources/3_FRED/)    + 3_FRED_series.csv
+#   4_EIA_config.yml        (scripts/sources/4_EIA/)     + 4_EIA_series.csv
+#   5_CFTC_config.yml       (scripts/sources/5_CFTC/)    + 5_CFTC_markets.csv
+#   6_Free_Files_config.yml (scripts/sources/6_Free_Files/)

@@ -13,11 +13,11 @@ never change once filed (corrections are new filings, i.e. amendments), so a rer
 fetches what is new. Every attempt is logged to meta/download_log.csv.
 
 Usage (from the repo root):
-  python 2_EDGAR/4-download_filings.py                 # everything not yet downloaded
-  python 2_EDGAR/4-download_filings.py --dry-run       # how many / roughly how big
-  python 2_EDGAR/4-download_filings.py --limit 50      # a small test batch
-  python 2_EDGAR/4-download_filings.py --sample 300    # random test batch across all years
-  python 2_EDGAR/4-download_filings.py --ciks 320193 789019
+  python scripts/sources/2_EDGAR/4-download_filings.py                 # everything not yet downloaded
+  python scripts/sources/2_EDGAR/4-download_filings.py --dry-run       # how many / roughly how big
+  python scripts/sources/2_EDGAR/4-download_filings.py --limit 50      # a small test batch
+  python scripts/sources/2_EDGAR/4-download_filings.py --sample 300    # random test batch across all years
+  python scripts/sources/2_EDGAR/4-download_filings.py --ciks 320193 789019
 """
 import argparse
 import csv
@@ -67,7 +67,7 @@ def main():
     dirs = output_dirs(shared, edgar)
     man_path = dirs["meta"] / "filings_manifest.csv"
     if not man_path.exists():
-        sys.exit("meta/filings_manifest.csv missing: run 2_EDGAR/3-build_manifest.py first.")
+        sys.exit("meta/filings_manifest.csv missing: run scripts/sources/2_EDGAR/3-build_manifest.py first.")
     m = pd.read_csv(man_path, dtype={"accession": str, "primary_doc": str, "form": str})
     if args.ciks:
         m = m[m.cik.isin(args.ciks)]

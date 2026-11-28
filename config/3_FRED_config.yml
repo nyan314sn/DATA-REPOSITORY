@@ -1,0 +1,23 @@
+# =====================================================================
+# FRED / ALFRED downloads  (scripts/sources/3_FRED/)
+# =====================================================================
+#   1-download_FRED.py   raw API responses -> Output_Folder/3_FRED/raw/
+#
+# API key: FRED_API_KEY in the .env one directory above the repository.
+# Which series: config/3_FRED_series.csv (one row per series; `vintages: yes` also pulls
+# every ALFRED vintage, i.e. each value as it was known on every past date).
+#
+# Updates are incremental: each series' `last_updated` stamp from FRED is kept in
+# Output_Folder/3_FRED/_manifest.json, and a series is re-downloaded only when it changes.
+# Revisions are preserved in the vintages, so the latest-values file is simply replaced.
+
+settings:
+  output_folder: "3_FRED"
+  api_key_env: FRED_API_KEY
+  series_list: 3_FRED_series.csv      # in config/
+  api_base: https://api.stlouisfed.org/fred
+  requests_per_second: 1.5            # FRED allows 120 requests per minute
+  retry_waits: [10, 30, 60, 120]
+  page_limit: 100000                  # FRED's maximum rows per observations request
+  # Vintages are pulled only for series flagged `vintages: yes` in the list. Daily
+  # market series are not revised, so they are left at `no`.

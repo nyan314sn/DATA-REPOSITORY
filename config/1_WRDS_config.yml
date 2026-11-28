@@ -1,5 +1,5 @@
 # =====================================================================
-# WRDS downloads  (1_WRDS/1-download_WRDS_data.py)
+# WRDS downloads  (scripts/sources/1_WRDS/1-download_WRDS_data.py)
 # =====================================================================
 # Username comes from env var WRDS_USERNAME; password from pgpass (see script docstring).
 # Paths (output_path) come from config/local_config.yml.
@@ -34,6 +34,9 @@ settings:
                                # (SQL errors such as a bad column name are not retried)
   # Partitioned datasets: start_year / end_year are optional; by default the range is
   # looked up on each run as the earliest/latest year in WRDS (with the dataset's filter).
+  # Data dictionary saved to raw/_docs/ on every full run (WRDS's own table and column
+  # descriptions). comp_na_daily_all is the schema behind the comp views.
+  dictionary_libraries: [comp, comp_na_daily_all, crsp, ff, ibes, wrdsapps]
   start_date: "1900-01-01"     # only used by `sql:` datasets
   end_date: "2099-12-31"
 

@@ -25,6 +25,11 @@ unless only identifier columns changed (current ticker/ISIN/name repeated on eve
 row; see `identifier_columns`), in which case the file is replaced without archiving.
 Re-running after a failure resumes where it stopped. Pulls are logged in _pull_log.csv.
 
+Every full run (not --check / --only) also saves WRDS's data dictionary, i.e. its own table
+and column descriptions from the database catalog, to raw/_docs/<library>_tables.csv and
+<library>_columns.csv (libraries: `dictionary_libraries` in the config, default = the
+libraries pulled). A changed file's previous version is kept in raw/_docs/_archive/<date>/.
+
 Credentials (never stored in the repo):
   - username: env var WRDS_USERNAME, e.g. in a .env file in this folder or a
     parent folder (or `wrds_username` in the YAML)
@@ -33,14 +38,15 @@ Credentials (never stored in the repo):
     you run `wrds.Connection()` interactively and answer "y" to saving it.
 
 Usage (from the repo root):
-  python 1_WRDS/1-download_WRDS_data.py                          # all enabled datasets
-  python 1_WRDS/1-download_WRDS_data.py --only comp              # one library
-  python 1_WRDS/1-download_WRDS_data.py --only comp.funda --years 2024   # one test year
-  python 1_WRDS/1-download_WRDS_data.py --check                  # what changed on WRDS, no download
-  python 1_WRDS/1-download_WRDS_data.py --dry-run                # show the plan, no connection
-  python 1_WRDS/1-download_WRDS_data.py --overwrite              # re-pull everything selected
-  python 1_WRDS/1-download_WRDS_data.py --list-libraries         # explore what you can access
-  python 1_WRDS/1-download_WRDS_data.py --list-tables comp
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py                          # all enabled datasets
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --only comp              # one library
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --only comp.funda --years 2024   # one test year
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --check                  # what changed on WRDS, no download
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --dry-run                # show the plan, no connection
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --overwrite              # re-pull everything selected
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --list-libraries         # explore what you can access
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --list-tables comp
+  python scripts/sources/1_WRDS/1-download_WRDS_data.py --dictionary-only        # only the data dictionary
 """
 import argparse
 import csv
@@ -59,8 +65,15 @@ import pyarrow.parquet as pq
 import yaml
 from dotenv import find_dotenv, load_dotenv
 
-SCRIPT_DIR = Path(__file__).resolve().parent          # .../DATA-REPOSITORY/1_WRDS
-REPO_DIR = SCRIPT_DIR.parent                           # .../DATA-REPOSITORY
+SCRIPT_DIR = Path(__file__).resolve().parent          # .../scripts/sources/1_WRDS
+REPO_DIR = next(p for p in Path(__file__).resolve().parents
+                if (p / "config" / "local_config.yml").exists())   # .../DATA-REPOSITORY
+
+for _p in Path(__file__).resolve().parents:          # find scripts/ (it holds common/)
+    if (_p / "common" / "repo.py").exists():
+        sys.path.insert(0, str(_p))
+        break
+from common.repo import Manifest as DocsManifest, save_versioned  # noqa: E402
 
 # Load the nearest .env searching upward from this script's folder, then the cwd.
 load_dotenv(find_dotenv() or find_dotenv(usecwd=True))
@@ -104,6 +117,8 @@ def parse_args():
                    help="Print accessible WRDS libraries and exit.")
     p.add_argument("--list-tables", metavar="LIBRARY",
                    help="Print tables in a WRDS library (e.g. comp) and exit.")
+    p.add_argument("--dictionary-only", action="store_true",
+                   help="Only save the data dictionary (table/column descriptions) to raw/_docs/.")
     return p.parse_args()
 
 
@@ -458,6 +473,50 @@ def source_library(spec):
     return src.split(".", 1)[0] if src else None
 
 
+# ---------------------------------------------------------------------------
+# Data dictionary: WRDS's own table and column descriptions, read from the database
+# catalog (two small queries per library) and saved as raw/_docs/<library>_tables.csv and
+# <library>_columns.csv. A file is rewritten only when it changed; the previous version is
+# kept in raw/_docs/_archive/<date>/. Table descriptions carry WRDS's "(Updated ...)" stamp,
+# so the tables file changes whenever WRDS refreshes a table: that history is kept on purpose.
+# ---------------------------------------------------------------------------
+DICT_TABLES_SQL = """
+SELECT c.relname AS table_name,
+       CASE c.relkind WHEN 'v' THEN 'view' WHEN 'm' THEN 'materialized view' ELSE 'table' END AS kind,
+       obj_description(c.oid, 'pg_class') AS description
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = %(lib)s AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+ORDER BY 1"""
+
+DICT_COLUMNS_SQL = """
+SELECT c.relname AS table_name, a.attnum AS pos, a.attname AS column_name,
+       format_type(a.atttypid, a.atttypmod) AS dtype,
+       col_description(c.oid, a.attnum) AS description
+FROM pg_attribute a
+JOIN pg_class c ON c.oid = a.attrelid
+JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = %(lib)s AND a.attnum > 0 AND NOT a.attisdropped
+  AND c.relkind IN ('r', 'v', 'm', 'f', 'p')
+ORDER BY 1, 2"""
+
+
+def save_dictionary(db, libs, docs_dir, docs_manifest):
+    counts = {}
+    for lib in libs:
+        for kind, sql in (("tables", DICT_TABLES_SQL), ("columns", DICT_COLUMNS_SQL)):
+            df = db.raw_sql(sql, params={"lib": lib}, return_iter=False)
+            if df.empty:
+                print(f"   [dictionary] {lib}: no {kind} visible (no access, or not a schema)")
+                continue
+            name = f"{lib}_{kind}.csv"
+            status = save_versioned(docs_dir / name, df.to_csv(index=False).encode("utf-8"),
+                                    docs_manifest, f"_docs/{name}", meta={"rows": len(df)})
+            counts[status] = counts.get(status, 0) + 1
+            if status != "unchanged":
+                print(f"[dictionary {status}] {name}: {len(df):,} rows")
+    print("[dictionary] " + ", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+
+
 def main():
     args = parse_args()
     with open(args.config, "r") as f:
@@ -513,6 +572,14 @@ def main():
             print("\n".join(session.run(lambda db: db.list_tables(library=args.list_tables), "list")))
             return
 
+        libs = cfg.get("dictionary_libraries") or sorted(
+            {source_library(s) for s in datasets.values() if source_library(s)})
+        if args.dictionary_only:
+            session.run(lambda db: save_dictionary(db, libs, raw_dir / "_docs",
+                                                   DocsManifest(out_root / "_docs_manifest.json")),
+                        "data dictionary")
+            return
+
         out_root.mkdir(parents=True, exist_ok=True)
         log_path = out_root / "_pull_log.csv"
         verify = cfg.get("verify_counts", True)
@@ -565,6 +632,14 @@ def main():
                     print(f"[FAIL] {label}: {str(e).splitlines()[0]}")
                     failed.append(label)
             print(f"   {key}: " + ", ".join(f"{v} {a}" for a, v in sorted(counts.items())))
+        if not args.check and not args.only:
+            try:
+                session.run(lambda db: save_dictionary(db, libs, raw_dir / "_docs",
+                                                       DocsManifest(out_root / "_docs_manifest.json")),
+                            "data dictionary")
+            except Exception as e:
+                print(f"[FAIL] data dictionary: {str(e).splitlines()[0]}")
+                failed.append("data dictionary")
         if skipped:
             print(f"\nSkipped (no access): {skipped}")
         if failed:

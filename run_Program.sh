@@ -30,8 +30,8 @@ fi
 # Run from this file's folder (the repository root), wherever it is started from.
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
-# 0_Sharadar: API-based downloader (no browser). Fallback: "0_Sharadar/0-download_Sharadar_data.py"
-python -u "0_Sharadar/0-download_Sharadar_data_api.py"
+# 0_Sharadar: API-based downloader (no browser). Fallback: "scripts/sources/0_Sharadar/0-download_Sharadar_data.py"
+python -u "scripts/sources/0_Sharadar/0-download_Sharadar_data_api.py"
 
 
 

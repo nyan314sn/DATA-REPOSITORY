@@ -1,0 +1,209 @@
+series_id,description,frequency,owner_roles,sectors,check_history,vintages,note
+DGS3MO,3-month Treasury yield,daily,economist,all,yes,no,from Project-15-Atlas list
+DGS2,2-year Treasury yield,daily,economist,all,yes,no,from Project-15-Atlas list
+DGS10,10-year Treasury yield,daily,economist,all,yes,no,from Project-15-Atlas list
+DGS30,30-year Treasury yield,daily,economist,all,yes,no,from Project-15-Atlas list
+T10Y2Y,10-year minus 2-year Treasury spread,daily,economist,all,yes,no,from Project-15-Atlas list
+T10Y3M,10-year minus 3-month Treasury spread (recession model input),daily,economist,all,yes,no,from Project-15-Atlas list
+DFII10,10-year TIPS real yield,daily,economist,all,yes,no,from Project-15-Atlas list
+T10YIE,10-year breakeven inflation,daily,economist,all,yes,no,from Project-15-Atlas list
+T5YIFR,5-year 5-year forward inflation expectation,daily,economist,all,yes,no,from Project-15-Atlas list
+DFF,Effective federal funds rate,daily,economist,all,yes,no,from Project-15-Atlas list
+SOFR,Secured overnight financing rate,daily,economist;credit_analyst,all,yes,no,from Project-15-Atlas list
+AAA,Moody's Aaa corporate bond yield,monthly,economist;credit_analyst,all,yes,no,from Project-15-Atlas list
+BAA,Moody's Baa corporate bond yield,monthly,economist;credit_analyst,all,yes,no,from Project-15-Atlas list
+BAA10Y,Baa corporate yield minus 10-year Treasury,daily,economist;credit_analyst,all,yes,no,from Project-15-Atlas list
+MORTGAGE30US,30-year fixed mortgage rate,weekly,economist;sector.reits;sector.banks,reits;banks;construction_materials_packaging,yes,no,from Project-15-Atlas list
+VIXCLS,CBOE VIX,daily,risk_manager,all,yes,no,from Project-15-Atlas list
+DTWEXBGS,Broad trade-weighted US dollar index,daily,economist,all,yes,no,from Project-15-Atlas list
+NFCI,Chicago Fed National Financial Conditions Index,weekly,economist;credit_analyst,all,no,no,from Project-15-Atlas list
+CPIAUCSL,CPI all items,monthly,economist,all,no,yes,from Project-15-Atlas list
+CPILFESL,CPI less food and energy,monthly,economist,all,no,yes,from Project-15-Atlas list
+PCEPI,PCE price index,monthly,economist,all,no,yes,from Project-15-Atlas list
+PCEPILFE,Core PCE price index,monthly,economist,all,no,yes,from Project-15-Atlas list
+PPIACO,PPI all commodities,monthly,economist;accountant,all,no,yes,from Project-15-Atlas list
+GDPC1,Real GDP,quarterly,economist,all,no,yes,from Project-15-Atlas list
+GDP,Nominal GDP,quarterly,economist,all,no,yes,from Project-15-Atlas list
+GDPNOW,Atlanta Fed GDPNow nowcast,quarterly,economist,all,no,yes,from Project-15-Atlas list
+INDPRO,Industrial production index,monthly,economist,all,no,yes,from Project-15-Atlas list
+TCU,Total capacity utilization,monthly,economist,all,no,yes,from Project-15-Atlas list
+USREC,NBER recession indicator (recession model target),monthly,economist,all,no,no,from Project-15-Atlas list
+PAYEMS,Nonfarm payrolls,monthly,economist,all,no,yes,from Project-15-Atlas list
+UNRATE,Unemployment rate,monthly,economist,all,no,yes,from Project-15-Atlas list
+ICSA,Initial jobless claims,weekly,economist,all,no,no,from Project-15-Atlas list
+CES0500000003,Average hourly earnings private,monthly,economist,all,no,yes,from Project-15-Atlas list
+JTSJOL,JOLTS job openings,monthly,economist;sector.business_services,business_services,no,yes,from Project-15-Atlas list
+TEMPHELPS,Temporary help services employment,monthly,sector.business_services,business_services,no,yes,from Project-15-Atlas list
+UMCSENT,University of Michigan consumer sentiment,monthly,economist,retail_ecommerce;autos;restaurants_hotels_leisure,no,no,from Project-15-Atlas list
+DSPIC96,Real disposable personal income,monthly,economist,retail_ecommerce;household_grocery_clubs,no,yes,from Project-15-Atlas list
+PSAVERT,Personal saving rate,monthly,economist,retail_ecommerce,no,yes,from Project-15-Atlas list
+PCE,Personal consumption expenditures,monthly,economist,retail_ecommerce;household_grocery_clubs,no,yes,from Project-15-Atlas list
+RSAFS,Retail and food services sales,monthly,economist;sector.retail_ecommerce,retail_ecommerce,no,yes,from Project-15-Atlas list
+RSXFS,Retail sales excluding food services,monthly,sector.retail_ecommerce,retail_ecommerce,no,yes,from Project-15-Atlas list
+RSFSDP,Food services and drinking places sales,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,yes,from Project-15-Atlas list
+ECOMPCTSA,E-commerce share of retail sales,quarterly,sector.retail_ecommerce,retail_ecommerce,no,yes,from Project-15-Atlas list
+CUSR0000SEFV,CPI food away from home,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,no,from Project-15-Atlas list
+CUSR0000SAF11,CPI food at home,monthly,sector.food_bev_tobacco;sector.household_grocery_clubs,food_bev_tobacco;household_grocery_clubs,no,no,from Project-15-Atlas list
+CPIMEDSL,CPI medical care,monthly,sector.providers_payers,providers_payers;pharma_biotech,no,no,from Project-15-Atlas list
+CUSR0000SEHF01,CPI electricity,monthly,sector.utilities,utilities,no,no,from Project-15-Atlas list
+TOTALSA,Total vehicle sales SAAR,monthly,sector.autos,autos,no,yes,from Project-15-Atlas list
+TOTALSL,Consumer credit outstanding,monthly,economist;sector.banks,banks;autos;retail_ecommerce,no,yes,from Project-15-Atlas list
+DRCCLACBS,Credit card delinquency rate,quarterly,sector.banks;credit_analyst,banks;retail_ecommerce,no,no,from Project-15-Atlas list
+HOUST,Housing starts,monthly,economist;sector.construction_materials_packaging,construction_materials_packaging;reits;banks,no,yes,from Project-15-Atlas list
+PERMIT,Building permits,monthly,economist,construction_materials_packaging;reits,no,yes,from Project-15-Atlas list
+CSUSHPINSA,Case-Shiller US national home price index,monthly,economist;sector.banks,banks;reits,no,no,from Project-15-Atlas list
+TTLCONS,Total construction spending,monthly,sector.construction_materials_packaging,construction_materials_packaging;machinery_electrical,no,yes,from Project-15-Atlas list
+DGORDER,Durable goods new orders,monthly,sector.machinery_electrical,machinery_electrical;aerospace_defense,no,yes,from Project-15-Atlas list
+NEWORDER,Nondefense capital goods ex aircraft new orders,monthly,sector.machinery_electrical,machinery_electrical,no,yes,from Project-15-Atlas list
+AMTMNO,Total manufacturing new orders,monthly,sector.machinery_electrical,machinery_electrical,no,yes,from Project-15-Atlas list
+GACDFSA066MSFRBPHI,Philadelphia Fed manufacturing current activity (ISM substitute),monthly,sector.machinery_electrical;economist,machinery_electrical;chemicals,no,no,from Project-15-Atlas list
+GACDISA066MSFRBNY,Empire State manufacturing current activity (ISM substitute),monthly,sector.machinery_electrical;economist,machinery_electrical;chemicals,no,no,from Project-15-Atlas list
+IPMAN,Industrial production manufacturing,monthly,economist,machinery_electrical,no,yes,from Project-15-Atlas list
+IPG325S,Industrial production chemicals,monthly,sector.chemicals,chemicals,no,yes,from Project-15-Atlas list
+CAPUTLG325S,Capacity utilization chemicals,monthly,sector.chemicals,chemicals,no,yes,from Project-15-Atlas list
+IPG322S,Industrial production paper,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,from Project-15-Atlas list
+IPG3344S,Industrial production semiconductors and electronic components,monthly,sector.semis,semis,no,yes,from Project-15-Atlas list
+IPG2211S,Industrial production electric power generation,monthly,sector.utilities,utilities,no,yes,from Project-15-Atlas list
+RAILFRTCARLOADSD11,Rail freight carloads,monthly,sector.transportation,transportation,no,no,from Project-15-Atlas list
+TRUCKD11,ATA truck tonnage index,monthly,sector.transportation,transportation,no,no,from Project-15-Atlas list
+FRGSHPUSM649NCIS,Cass freight index shipments,monthly,sector.transportation,transportation,no,no,from Project-15-Atlas list
+FRGEXPUSM649NCIS,Cass freight index expenditures,monthly,sector.transportation,transportation,no,no,from Project-15-Atlas list
+LOADFACTOR,Airline load factor,monthly,sector.transportation,transportation,no,no,from Project-15-Atlas list
+PCOPPUSDM,Copper price (IMF),monthly,sector.mining_metals,mining_metals,no,no,from Project-15-Atlas list
+PALUMUSDM,Aluminum price (IMF),monthly,sector.mining_metals,mining_metals,no,no,from Project-15-Atlas list
+PIORECRUSDM,Iron ore price (IMF),monthly,sector.mining_metals,mining_metals,no,no,from Project-15-Atlas list
+PNICKUSDM,Nickel price (IMF),monthly,sector.mining_metals,mining_metals,no,no,from Project-15-Atlas list
+TOTLL,Loans and leases at commercial banks,weekly,sector.banks,banks,no,no,from Project-15-Atlas list
+DPSACBW027SBOG,Deposits at commercial banks,weekly,sector.banks,banks,no,no,from Project-15-Atlas list
+USNIM,Net interest margin all US banks (DISCONTINUED by FRED after 2020Q3; use FFIEC call reports),quarterly,sector.banks,banks,no,no,from Project-15-Atlas list
+DRALACBS,Delinquency rate all loans,quarterly,sector.banks;credit_analyst,banks,no,no,from Project-15-Atlas list
+CORALACBN,Charge-off rate all loans,quarterly,sector.banks;credit_analyst,banks,no,no,from Project-15-Atlas list
+DRTSCILM,SLOOS net share tightening C&I standards,quarterly,sector.banks;economist,banks,no,no,from Project-15-Atlas list
+DRCRELEXFACBS,CRE loan delinquency rate ex farmland,quarterly,sector.reits;sector.banks,reits;banks,no,no,from Project-15-Atlas list
+COMREPUSQ159N,Commercial real estate prices (BIS),quarterly,sector.reits,reits,no,no,from Project-15-Atlas list
+M2SL,M2 money stock,monthly,economist,all,no,yes,from Project-15-Atlas list
+WALCL,Federal Reserve total assets,weekly,economist,all,no,no,from Project-15-Atlas list
+CES6562000001,Health care employment,monthly,sector.providers_payers,providers_payers,no,yes,from Project-15-Atlas list
+CP,Corporate profits after tax (without IVA and CCAdj),quarterly,economist,all;media,no,yes,doc s1: profits; advertising follows profits
+CPATAX,Corporate profits after tax with IVA and CCAdj,quarterly,economist,all,no,yes,doc s1: profit share numerator
+A053RC1Q027SBEA,Corporate profits before tax (without IVA and CCAdj),quarterly,economist,all,no,yes,doc s1
+GPDI,Gross private domestic investment,quarterly,economist,all,no,yes,doc s1: Kalecki profits identity
+PNFI,Private nonresidential fixed investment,quarterly,economist,all;machinery_electrical,no,yes,doc s1: capital cycle
+A006RE1Q156NBEA,Investment share of GDP (gross private domestic investment),quarterly,economist,all,no,yes,"doc s1: capital cycle, negative predictor of profitability"
+CBI,Change in private inventories,quarterly,economist,all,no,yes,doc s1: inventory investment
+CBIC1,Change in real private inventories,quarterly,economist,all,no,yes,doc s1
+NETEXP,Net exports of goods and services,quarterly,economist,all,no,yes,doc s1: Kalecki identity
+FGDEF,Net federal government saving,quarterly,economist,all,no,yes,doc s1: Kalecki identity (deficit = minus saving)
+AD01RC1Q027SBEA,Government net lending or borrowing (NIPA),quarterly,economist,all,no,yes,"doc s1: Kalecki identity, all government"
+MTSDS133FMS,Federal surplus or deficit (monthly Treasury statement),monthly,economist,all,no,no,doc s1
+PRS85006173,Nonfarm business labor share,quarterly,economist,all,no,yes,doc s1: labour vs capital share
+ULCNFB,Nonfarm business unit labor costs,quarterly,economist,all,no,yes,doc s1
+OPHNFB,Nonfarm business labor productivity,quarterly,economist,all,no,yes,doc s1: productivity fell in 8 of 9 recessions
+GDPPOT,Real potential GDP (CBO),quarterly,economist,all,no,yes,doc s1: output gap = GDPC1/GDPPOT - 1
+DPI,Disposable personal income (nominal),quarterly,economist,all,no,yes,doc s1: household debt / income denominator
+CMDEBT,Household and nonprofit debt (Z.1),quarterly,economist,all;banks;retail_ecommerce,no,yes,doc s1: household debt growth leads spending
+HHMSDODNS,Household one-to-four-family mortgages (Z.1),quarterly,economist,banks;reits,no,yes,doc s1
+TDSP,Household debt service ratio,quarterly,economist,all;banks,no,yes,doc s1
+HDTGPDUSQ163N,Household debt to GDP (BIS/IMF),quarterly,economist,all,no,no,doc s1
+USALOLITOAASTSAM,"OECD composite leading indicator, US (amplitude adjusted)",monthly,economist,all,no,yes,"doc s1: leading index; revised heavily, use first release"
+OECDPRINTO01GYSAM,OECD total industrial production growth,monthly,economist,mining_metals;transportation;chemicals,no,no,doc s3/s4: world IP proxy
+CHNPRINTO01IXPYM,"China industrial production (OECD, ends 2023)",monthly,economist,mining_metals,no,no,doc s3: China metal demand
+BAMLH0A0HYM2,ICE BofA US high yield OAS (FRED keeps 3 years only),daily,economist;credit_analyst,all,yes,no,doc s1: high-yield spread
+BAMLC0A0CM,ICE BofA US corporate OAS (FRED keeps 3 years only),daily,economist;credit_analyst,all,yes,no,doc s1
+DPRIME,Bank prime loan rate,daily,sector.banks,banks,yes,no,doc s7
+SNDR,National deposit rate: savings,monthly,sector.banks,banks,no,no,doc s7: deposit cost
+BUSLOANS,Commercial and industrial loans,monthly,sector.banks,banks,no,yes,doc s7: loan growth vs GDP
+CREACBW027SBOG,Commercial real estate loans at commercial banks,weekly,sector.banks;sector.reits,banks;reits,no,no,doc s8: flow of debt funds
+SUBLPDRCSC,SLOOS net share tightening CRE construction and land loans,quarterly,sector.banks;sector.reits,banks;reits,no,no,doc s8
+DRTSCREL,SLOOS net share tightening CRE loans (to 2013),quarterly,sector.banks;sector.reits,banks;reits,no,no,doc s8: history before SUBLPDRCS*
+TRFVOLUSM227NFWA,Vehicle miles traveled,monthly,sector.oil_gas,oil_gas;autos,no,yes,doc s2: product demand
+PZINCUSDM,Zinc price (IMF),monthly,sector.mining_metals,mining_metals,no,no,doc s3
+PLEADUSDM,Lead price (IMF),monthly,sector.mining_metals,mining_metals,no,no,doc s3
+PTINUSDM,Tin price (IMF),monthly,sector.mining_metals,mining_metals,no,no,doc s3
+PURANUSDM,Uranium price (IMF),monthly,sector.mining_metals;sector.utilities,mining_metals;utilities,no,no,doc s3
+PCOALAUUSDM,"Coal price, Australia (IMF)",monthly,sector.mining_metals,mining_metals;utilities;construction_materials_packaging,no,no,doc s3: kiln fuel
+WPU1017,PPI steel mill products,monthly,sector.mining_metals,mining_metals;machinery_electrical;autos,no,yes,doc s3/s4: steel input cost
+WPU1012,PPI iron and steel scrap,monthly,sector.mining_metals,mining_metals;business_services,no,yes,doc s4: recycled commodity prices
+IPG331S,Industrial production primary metals,monthly,sector.mining_metals,mining_metals,no,yes,doc s3
+IPG212S,Industrial production mining ex oil and gas,monthly,sector.mining_metals,mining_metals,no,yes,doc s3
+CAPUTLG331S,Capacity utilization primary metals,monthly,sector.mining_metals,mining_metals,no,yes,doc s3
+PCU325110325110,PPI petrochemical manufacturing,monthly,sector.chemicals,chemicals,no,yes,doc s3: proxy for ethylene and coproduct prices
+PCU325211325211,PPI plastics material and resin manufacturing,monthly,sector.chemicals,chemicals,no,yes,doc s3: proxy for polymer prices
+WPU0613,PPI basic inorganic chemicals,monthly,sector.chemicals,chemicals;mining_metals,no,yes,doc s3: caustic soda proxy
+WPU0711,PPI synthetic rubber,monthly,sector.chemicals,chemicals;autos,no,yes,doc s3: butadiene proxy
+PCU327310327310,PPI cement manufacturing,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,doc s3: cement price
+PCU327320327320,PPI ready-mix concrete,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,doc s3
+PCU212321212321,PPI construction sand and gravel,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,doc s3: aggregates price
+PCU322130322130,PPI paperboard mills,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,doc s3: containerboard price proxy
+WPU0914,PPI paperboard,monthly,sector.construction_materials_packaging,construction_materials_packaging,no,yes,doc s3
+WPU0912,PPI recyclable paper,monthly,sector.construction_materials_packaging,construction_materials_packaging;business_services,no,yes,doc s3: recovered paper (OCC) price
+WPU051,PPI coal,monthly,sector.utilities,utilities;construction_materials_packaging,no,yes,doc s3: kiln fuel
+FDEFX,Federal national defense consumption and investment,quarterly,sector.aerospace_defense,aerospace_defense,no,yes,doc s4: proxy for DoD procurement budget
+ADEFNO,New orders: defense capital goods,monthly,sector.aerospace_defense,aerospace_defense,no,yes,doc s4
+ADAPNO,New orders: defense aircraft and parts,monthly,sector.aerospace_defense,aerospace_defense,no,yes,doc s4
+ANAPNO,New orders: nondefense aircraft and parts,monthly,sector.aerospace_defense,aerospace_defense,no,yes,doc s4: commercial aircraft orders
+ANDENO,New orders: nondefense capital goods,monthly,sector.machinery_electrical,machinery_electrical,no,yes,doc s4
+AMTMUO,Unfilled orders: total manufacturing,monthly,sector.machinery_electrical,machinery_electrical,no,yes,doc s4: backlog
+ANXAUO,Unfilled orders: nondefense capital goods ex aircraft,monthly,sector.machinery_electrical,machinery_electrical,no,yes,doc s4: backlog
+MNFCTRIRSA,Manufacturers inventories to sales ratio,monthly,sector.machinery_electrical,machinery_electrical,no,yes,doc s4: inventory vs end demand
+ISRATIO,Total business inventories to sales ratio,monthly,economist,all,no,yes,doc s1
+RETAILIRSA,Retailers inventories to sales ratio,monthly,sector.retail_ecommerce,retail_ecommerce,no,yes,"doc s5: inventory vs sales, leading"
+AIRRPMTSID11,Air revenue passenger miles,monthly,sector.transportation,transportation,no,no,doc s4: airline traffic
+CES4348100001,Employment: air transportation,monthly,sector.transportation,transportation,no,yes,doc s4: airline labour
+CES4300000008,"Avg hourly earnings, transportation and warehousing (production workers)",monthly,sector.transportation,transportation,no,yes,doc s4: driver pay proxy
+PCU483111483111,PPI deep sea freight,monthly,sector.transportation,transportation,no,yes,doc s4: proxy for ship freight rates
+PCU484121484121,PPI long-distance truckload,monthly,sector.transportation,transportation,no,yes,doc s4: trucking rates
+PCU482111482111,PPI line-haul railroads,monthly,sector.transportation,transportation,no,yes,doc s4: rail revenue per ton-mile proxy
+PCU481111481111,PPI scheduled passenger air,monthly,sector.transportation,transportation,no,yes,doc s4: airline yield proxy
+PCU481112481112,PPI scheduled freight air,monthly,sector.transportation,transportation,no,yes,doc s4
+CUSR0000SETG01,CPI airline fares,monthly,sector.transportation,transportation,no,no,doc s4: airline yield proxy
+WPU4631,PPI temporary help services,monthly,sector.business_services,business_services,no,yes,doc s4: staffing bill rate proxy
+PCU562111562111,PPI solid waste collection,monthly,sector.business_services,business_services,no,yes,doc s4: waste pricing proxy
+CUSR0000SETA02,CPI used cars and trucks,monthly,sector.autos,autos,no,no,doc s5: used-vehicle values (Manheim proxy)
+CUSR0000SETA01,CPI new vehicles,monthly,sector.autos,autos,no,no,doc s5
+LTRUCKSA,Light truck retail sales,monthly,sector.autos,autos,no,yes,doc s5: light-truck share numerator
+LAUTOSA,Auto retail sales,monthly,sector.autos,autos,no,yes,doc s5
+TOTALNSA,Total vehicle sales (NSA),monthly,sector.autos,autos,no,no,doc s5
+DAUPSA,Domestic auto production,monthly,sector.autos,autos,no,yes,doc s5: automaker production drives supplier revenue
+IPG3361T3S,Industrial production motor vehicles and parts,monthly,sector.autos,autos,no,yes,doc s5
+AISRSA,Auto inventory to sales ratio,monthly,sector.autos,autos,no,yes,doc s5: push production and dealer inventory
+MVLOAS,Motor vehicle loans owned and securitized (ends 2024),quarterly,sector.autos,autos;banks,no,no,doc s5: auto credit
+FEDMINNFRWG,Federal minimum wage,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,no,doc s5: minimum wage
+CES7000000003,"Avg hourly earnings, leisure and hospitality",monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,yes,doc s5: restaurant labour cost
+JTS7000JOL,Job openings: leisure and hospitality,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,yes,doc s5
+APU0000703112,Average price: ground beef,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure;food_bev_tobacco,no,no,doc s5: beef cost
+PBEEFUSDM,Beef price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco;restaurants_hotels_leisure,no,no,doc s5
+PCU721110721110,PPI hotels and motels,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,yes,doc s5: proxy for hotel ADR and RevPAR
+CUSR0000SEHB,CPI lodging away from home,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure,no,no,doc s5: ADR proxy
+TLLODGCONS,Construction spending: lodging,monthly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure;reits,no,yes,doc s5: hotel supply pipeline proxy
+DRCARC1Q027SBEA,PCE recreation services,quarterly,sector.restaurants_hotels_leisure,restaurants_hotels_leisure;media,no,yes,doc s5: recreation spending / disposable income
+CUSR0000SEGA,CPI tobacco and smoking products,monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5: cigarette price
+CUSR0000SAF116,CPI alcoholic beverages,monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5
+CUSR0000SAF114,CPI nonalcoholic beverages,monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5: soft-drink price
+PSUGAISAUSDM,Sugar No. 11 price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5
+PCOFFOTMUSDM,Arabica coffee price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco;restaurants_hotels_leisure,no,no,doc s5
+PCOCOUSDM,Cocoa price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5
+PWHEAMTUSDM,Wheat price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5
+PMAIZMTUSDM,Corn price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco;chemicals,no,no,doc s5: HFCS input
+PSOYBUSDM,Soybean price (IMF),monthly,sector.food_bev_tobacco,food_bev_tobacco,no,no,doc s5
+PSOILUSDM,Soybean oil price (IMF),monthly,sector.household_grocery_clubs,household_grocery_clubs;food_bev_tobacco,no,no,doc s5: fats and oils
+PPOILUSDM,Palm oil price (IMF),monthly,sector.household_grocery_clubs,household_grocery_clubs;food_bev_tobacco,no,no,doc s5: fats and oils
+PCU325412325412,PPI pharmaceutical preparations,monthly,sector.pharma_biotech,pharma_biotech,no,yes,doc s6: list price proxy
+PCU622110622110,PPI general medical and surgical hospitals,monthly,sector.providers_payers,providers_payers;devices_tools,no,yes,doc s6: hospital prices
+PCU524126524126,PPI direct property and casualty insurers,monthly,sector.insurance,insurance,no,yes,doc s7: premium rate proxy (hard and soft market)
+PCU524113524113,PPI direct life insurers,monthly,sector.insurance,insurance,no,yes,doc s7
+WPU4021,PPI portfolio management,monthly,sector.asset_mgrs_brokers_exchanges,asset_mgrs_brokers_exchanges,no,yes,doc s7: fee revenue tracks AUM
+PCU334413334413,PPI semiconductors and related devices,monthly,sector.semis,semis,no,yes,doc s8: chip price proxy
+CAPUTLG3344S,Capacity utilization semiconductors and components,monthly,sector.semis,semis,no,yes,doc s8: fab utilization proxy
+A34SVS,Shipments: computers and electronic products,monthly,sector.semis;sector.hardware_it_services,semis;hardware_it_services,no,yes,doc s8
+Y033RC1Q027SBEA,Nonresidential equipment investment,quarterly,sector.hardware_it_services,hardware_it_services;machinery_electrical,no,yes,doc s8: IT and equipment budget proxy
+B985RC1Q027SBEA,Private software investment,quarterly,sector.software,software;hardware_it_services,no,yes,doc s8: IT budget proxy
+PCU541810541810,PPI advertising agencies,monthly,sector.media,media,no,yes,doc s8: ad pricing proxy
+PCU515120515120,PPI television broadcasting,monthly,sector.media,media,no,yes,doc s8: CPM proxy
+PCU511110511110,PPI newspaper publishers (ends 2022),monthly,sector.media,media,no,no,doc s8
+RRVRUSQ156N,Rental vacancy rate,quarterly,sector.reits,reits,no,no,doc s8: vacancy proxy
+RHVRUSQ156N,Homeowner vacancy rate,quarterly,sector.reits,reits,no,no,doc s8
+TLCOMCONS,Construction spending: commercial,monthly,sector.reits,reits,no,yes,doc s8: construction pipeline
+TLOFCONS,Construction spending: office,monthly,sector.reits,reits,no,yes,doc s8: construction pipeline
+HOUST5F,"Housing starts, 5+ units",monthly,sector.reits,reits,no,yes,doc s8: multifamily supply
+CUSR0000SEHA,CPI rent of primary residence,monthly,sector.reits,reits,no,no,doc s8: rent
