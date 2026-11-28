@@ -6,7 +6,9 @@ For each filing the primary document is fetched from
 and stored gzip-compressed (content unchanged) as
   raw/filings/<cik>/<accession>_<form>_<document>.gz
 If SEC has no primary document (old filings) the complete submission text file is stored
-instead as <accession>_<form>_full.txt.gz. Files already on disk are skipped: EDGAR filings
+instead as <accession>_<form>_full.txt.gz. If the primary document SEC names turns out to be
+an exhibit or an empty file (a rare metadata quirk), the complete submission text is
+fetched as well, so the report itself is never missing. Files already on disk are skipped: EDGAR filings
 never change once filed (corrections are new filings, i.e. amendments), so a rerun only
 fetches what is new. Every attempt is logged to meta/download_log.csv.
 
@@ -30,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from edgar_common import SEC, load_config, output_dirs
+from edgar_common import SEC, load_config, output_dirs, primary_doc_problem
 
 ARCHIVE = "https://www.sec.gov/Archives/edgar/data"
 
@@ -94,7 +96,7 @@ def main():
 
     sec = SEC(edgar)
     lock = threading.Lock()
-    counts = {"ok": 0, "fallback_ok": 0, "fail": 0}
+    counts = {"ok": 0, "ok+full": 0, "fallback_ok": 0, "fail": 0}
     log_path = dirs["meta"] / "download_log.csv"
     new_log = not log_path.exists()
     log = open(log_path, "a", newline="", encoding="utf-8")
@@ -113,6 +115,15 @@ def main():
             data = sec.get(f"{folder}/{doc}")
             save(main_p, data)
             nbytes = len(data)
+            if primary_doc_problem(data, doc):
+                # SEC named an exhibit / empty file as primary: keep it, and also fetch the
+                # complete submission text, which contains the report itself
+                try:
+                    full = sec.get(f"{folder}/{r.accession}.txt")
+                    save(full_p, full)
+                    nbytes, status = nbytes + len(full), "ok+full"
+                except Exception:
+                    status = "ok"   # primary kept; check_filings.py --repair retries the full text
         except (urllib.error.HTTPError, FileNotFoundError) as e:
             if isinstance(e, urllib.error.HTTPError) and e.code != 404:
                 status = f"fail:HTTP{e.code}"

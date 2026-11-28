@@ -56,6 +56,29 @@ def user_agent(edgar):
     return ua
 
 
+import re as _re
+
+_TYPE_RE = _re.compile(rb"([A-Z0-9][A-Z0-9\-/\.]{1,15})\s+\d+\s+\S+\.(?:htm|html|txt|paper)")
+
+
+def primary_doc_problem(data, filename=""):
+    """Why a downloaded *primary document* does not look like the report itself, or ''.
+
+    SEC's metadata occasionally names an exhibit (EX-21, EX-23, ...) or an empty/binary file
+    as a filing's primary document; the report text is then in another document of the
+    filing, so the full submission text should be fetched as well. Paper-filing
+    placeholders (*.paper) are genuine and not flagged."""
+    if filename.endswith(".paper"):
+        return ""
+    if len(data) < 1024:
+        return f"tiny ({len(data)} bytes)"
+    head = _re.sub(rb"<[^>]+>", b" ", data[:3000])
+    m = _TYPE_RE.search(head[:1500])
+    if m and m.group(1).startswith(b"EX-"):
+        return f"primary document is an exhibit ({m.group(1).decode('ascii', 'replace')})"
+    return ""
+
+
 class SEC:
     """HTTP client for sec.gov: one shared rate limit, contact header, retries with backoff."""
 
