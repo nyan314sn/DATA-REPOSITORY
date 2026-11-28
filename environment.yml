@@ -1,14 +1,28 @@
+# One environment for every script in this repository:
+#   conda env create -f environment.yml        (first time)
+#   conda env update -f environment.yml        (after changes)
 name: data_repo_env
 channels:
   - conda-forge
 dependencies:
   - python=3.12
+  # data handling (all sources)
   - pandas
   - pyarrow
   - pyyaml
   - python-dotenv
+  # WRDS (scripts/sources/1_WRDS)
   - sqlalchemy<2.1
   - psycopg2
+  # Sharadar (scripts/sources/0_Sharadar): API download and summary Excel files
+  - requests
+  - xlsxwriter
+  - openpyxl
+  # Sharadar browser fallback (0-download_Sharadar_data.py); also needs Google Chrome installed
+  - selenium
+  - webdriver-manager
+  # warehouse (scripts/warehouse, planned): SQL views over the processed Parquet files
+  - python-duckdb
   - pip
   - pip:
       - wrds

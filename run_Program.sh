@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # --- Configuration ---
-CONDA_ENV_NAME="nyan_investment_env"
+CONDA_ENV_NAME="data_repo_env"
 
 # --- Activate Conda ---
 echo "Activating Conda environment: $CONDA_ENV_NAME..."

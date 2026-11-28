@@ -45,9 +45,9 @@ Guidance for Claude Code sessions in this repository. Read `README.md` for the l
 
 ## Environment
 
-- Conda environment `data_repo_env` (`environment.yml`). The Sharadar downloader also needs
-  `requests`, which is not in `environment.yml` yet; `run_Program.*` still use the older
-  `nyan_investment_env` for Sharadar only.
+- One conda environment for everything: `data_repo_env` (`environment.yml`; create with
+  `conda env create -f environment.yml`, refresh with `conda env update -f environment.yml`).
+  `run_Program.*` use it too. The Sharadar browser fallback also needs Google Chrome installed.
 - Credentials live in `.env` one folder above the repository (never committed): `WRDS_USERNAME`,
   `NASDAQ_API_KEY`, `SEC_USER_AGENT`, `FRED_API_KEY`, `EIA_API_KEY`. The WRDS password is in the
   PostgreSQL password file (`~/.pgpass` on Linux, chmod 600).

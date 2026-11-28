@@ -2,7 +2,7 @@
 REM This batch file activates a specific Conda environment and runs a Python script.
 
 REM --- Configuration ---
-SET CONDA_ENV_NAME=nyan_investment_env
+SET CONDA_ENV_NAME=data_repo_env
 REM API-based downloader (no browser). Fallback: "scripts\sources\0_Sharadar\0-download_Sharadar_data.py"
 SET PYTHON_SCRIPT_PATH="scripts\sources\0_Sharadar\0-download_Sharadar_data_api.py"
 

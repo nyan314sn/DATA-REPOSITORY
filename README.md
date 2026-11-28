@@ -58,7 +58,8 @@ DATA-REPOSITORY/
 
 ## Running
 
-Everything runs with plain Python in the `data_repo_env` conda environment (`environment.yml`):
+Everything runs with plain Python in one conda environment, `data_repo_env`
+(`conda env create -f environment.yml`, or `conda env update -f environment.yml` after changes):
 
 ```
 python update_all.py                     # download / update the raw data of every source
