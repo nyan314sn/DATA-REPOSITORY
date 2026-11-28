@@ -64,12 +64,64 @@ Fundamentals:  Compustat 1950 / 1961 ──────────────�
 
 ## 6. Main components
 
-### 6.1 Identifier and link table
+### 6.1 Identifier registry and link table
+
+Tables:
 
 - `securities`: one row per security, with `security_id`.
 - `firms`: one row per company, with `firm_id`.
 - `links`: dated mappings to CRSP `permno`/`permco`, Compustat `gvkey`/`iid`, CUSIP, ticker, CIK and IBES ticker. Each link records how it was made (CCM link, CUSIP match, ...) and how reliable it is.
-- Built from CRSP `security_info` and `ccm_link` (link types LC and LU, primary links, valid dates), Compustat `company`/`security`/`names`, `ibes_crsp_link`, and the EDGAR universe.
+- `events`: dated corporate events linking old and new IDs (section 6.1.3).
+- Built from CRSP `security_info`, `ccm_link`, `delistings` and `distributions`; Compustat `company`, `security`, `names`, `namesd`, `sec_history` and `co_hgic`; `ibes_crsp_link`; and the EDGAR universe.
+
+#### 6.1.1 ID format
+
+`<ticker at introduction>-<year of introduction>-<4-character code>`
+
+| Security | ID |
+|---|---|
+| Old General Motors (from 1925) | `GM-1925-7Q3K` |
+| New General Motors (from 2010) | `GM-2010-M4XD` |
+| Facebook / Meta | `FB-2012-2HNC` (unchanged after the rename to META) |
+| Security with no known ticker | `NONE-1931-R6FE` |
+
+(The codes above are illustrations; real codes are calculated as described below.)
+
+- **Ticker at introduction:** the first ticker known for the security, in one normalised format. `NONE` when no ticker is known (2.5% of CRSP securities, mostly before 1962). `NONE` has never been a real ticker in CRSP or Compustat.
+- **Year of introduction:** the year of the security's first trading day, not the year its ticker first appears.
+- **4-character code:** random-looking but reproducible. It is calculated (a hash) from the security's origin key, the first source key that introduced it (e.g. CRSP `permno`, or Compustat `gvkey` + `iid`). It uses a 32-character alphabet without look-alike letters (no I, L, O, U), giving about a million combinations per ticker-year; uniqueness is still checked when an ID is assigned. Because it is calculated, rebuilding the registry from raw data gives the same IDs, and the ID does not reveal which vendor it came from.
+- **Separators** are hyphens, because some tickers contain dots (`BRK.B`).
+- **Company IDs** use the same format: the first ticker of the company's primary security, the year the company first appears, and a code calculated from its origin key (e.g. Compustat `gvkey`).
+
+#### 6.1.2 ID rules
+
+1. **Assigned once, never changed, never reused.** The registry is kept data in `Input_Folder/` (tracked in git, backed up). It only grows. A ticker, name, CUSIP or exchange change, or a later correction of a source's data, never changes an ID.
+2. **An ID never encodes anything that can change later.** Its parts are fixed at introduction.
+3. **Security identity follows CRSP:** a new security ID whenever a new stock comes into existence (new listing, share class, spin-off, stock issued after bankruptcy, merger-of-equals successor). Renames, ticker or CUSIP changes, exchange moves and holding-company reorganisations keep the ID. After CRSP ends, a new security is recognised by its CUSIP or the vendor's permanent ID.
+4. **Company identity follows Compustat:** the ID follows the accounting entity (`gvkey`), including through bankruptcy emergence and as the accounting acquirer in a merger of equals. A CRSP company (`permco`) with no `gvkey` gets its own company ID.
+5. **Mistakes are fixed without breaking IDs.** If two IDs turn out to be the same entity, neither is deleted: one is marked "superseded by" the other and both still resolve. If one ID turns out to be two entities, the original keeps the longer-lived part and the other part gets a new ID, linked by an event.
+6. **Every assignment records its origin key, its reason and its date**, so any ID can be traced back.
+
+#### 6.1.3 Corporate events
+
+Endings and transformations are dated event records, never ID changes. Each event links old and new IDs where there is a successor, and keeps the vendors' original codes. Rules follow CRSP for securities and Compustat for companies:
+
+| Event | Security IDs | Company IDs | Source of the event |
+|---|---|---|---|
+| Name or ticker change | Same | Same | CRSP `security_info`, Compustat archive |
+| Holding-company reorganisation (Google → Alphabet) | Same | Same | CRSP, Compustat |
+| Acquisition, acquirer survives | Target ends, merger event → acquirer | Target ends (Compustat reason 01) | CRSP `delistings` (`delpermno`), Compustat `dlrsn` |
+| Merger of equals into a new company (Dow + DuPont) | New ID for the new stock; both old ones end with merger events | Follows the accounting acquirer's `gvkey`; the other company ends | CRSP `delistings`, CCM link, Compustat |
+| Reverse acquisition | Listing continues | Follows Compustat (reason 04), with an event | Compustat `dlrsn`, CCM link |
+| Spin-off (eBay → PayPal) | New ID, spin-off event from parent | New ID; backfilled years flagged | CRSP `distributions` (`dispermno`), Compustat |
+| Bankruptcy, liquidated | Ends, bankruptcy event | Ends (reason 02 or 03) | CRSP `delistings`, Compustat `dlrsn` |
+| Bankruptcy, new stock issued (GM 2009 → 2010) | New ID, event links old and new | **Same** (Compustat keeps the `gvkey`) | CRSP, Compustat `sec_history` (primary-issue switch) |
+| Delisted to OTC but still filing | Same; listing status changes | Same | CRSP `delistings` ("dropped"), Compustat `secd` |
+| Going private / leveraged buyout | Ends, going-private event | Ends (reason 09 or 06), unless it keeps filing | CRSP, Compustat `dlrsn` |
+| New share class or tracking stock | New ID under the company | Same, or Compustat's own `gvkey` for tracking stocks | CRSP `permco`, Compustat `iid` |
+| Exchanged for another security | Ends, exchange event → successor | Varies, follows Compustat | CRSP `delistings` ("exchange", `delpermno`) |
+
+After CRSP and Compustat, the same events come from SEC filings (8-K Item 2.01 completed acquisitions, Form 25 delistings, Form 15 deregistrations, 8-K12B successor issuers) and from the replacement price vendor's corporate-action and delisting data.
 
 ### 6.2 Daily price panel
 
@@ -186,4 +238,6 @@ Step 5 needs only steps 1 and 3, so it can run alongside steps 2 and 4.
 | 2026-11-28 | Provider-neutral design: our own IDs, adapters, source and availability date on every value |
 | 2026-11-28 | If access is lost, a future price vendor replaces CRSP prices, and SEC filings fill Compustat items where possible |
 | 2026-11-28 | Extraction from SEC filings is tested against Compustat continuously, with versioned rules |
+| 2026-11-28 | ID format: `<ticker at introduction>-<year of introduction>-<4-character code>`; code calculated from the origin key (reproducible); `NONE` when no ticker is known |
+| 2026-11-28 | Event rules: securities follow CRSP, companies follow Compustat; events are dated records linking old and new IDs |
 | 2026-11-28 | Code layout: `scripts/sources/`, `scripts/databases/north_america/`, `scripts/warehouse/`, `scripts/access/`; processed data in `Output_Folder/Processed/` |
