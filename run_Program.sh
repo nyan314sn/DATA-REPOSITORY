@@ -27,8 +27,11 @@ if [ $? -ne 0 ]; then
 fi
 
 # --- Run Scripts ---
-# API-based downloader (no browser). Fallback: "0-download_Sharadar_data.py"
-python -u "0-download_Sharadar_data_api.py"
+# Run from this file's folder (the repository root), wherever it is started from.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+
+# 0_Sharadar: API-based downloader (no browser). Fallback: "0_Sharadar/0-download_Sharadar_data.py"
+python -u "0_Sharadar/0-download_Sharadar_data_api.py"
 
 
 

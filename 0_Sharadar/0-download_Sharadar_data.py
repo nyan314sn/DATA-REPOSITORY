@@ -73,7 +73,8 @@ def load_env_file(path):
         os.environ.setdefault(key, value)
 
 # Credentials live in .env one directory above this repository.
-ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+REPO_DIR = Path(__file__).resolve().parent.parent   # .../DATA-REPOSITORY (script is in 0_Sharadar/)
+ENV_PATH = REPO_DIR.parent / ".env"
 load_env_file(ENV_PATH)
 
 EMAIL = os.environ.get("NASDAQ_EMAIL")
@@ -104,9 +105,9 @@ parser = argparse.ArgumentParser(description="Configurable Sharadar Data Process
 parser.add_argument('--config', type=str, help='Path to the configuration YAML file.')
 
 if is_interactive:
-    print("Running in interactive mode, using default config: 'config/local_config.yml'")
+    print(f"Running in interactive mode, using default config: {REPO_DIR / 'config' / 'local_config.yml'}")
     # In Jupyter/IPython, it defaults to your local config.
-    args = parser.parse_args(['--config', 'config/local_config.yml'])
+    args = parser.parse_args(['--config', str(REPO_DIR / 'config' / 'local_config.yml')])
 
 else:
     # When running from the terminal, it parses the provided arguments.
@@ -118,13 +119,18 @@ with open(args.config, "r") as f:
     config = yaml.safe_load(f)
 
 # --- 3. Initialize Settings from Config ---
-output_folder_path = Path(config['output_path']).resolve()
+output_folder_path = (REPO_DIR / config['output_path']).resolve()
 # DOWNLOAD_DIR = Path(config['input_paths']['sharadar_data']).resolve()
-input_folder_path = Path(config['input_path']).resolve()
+input_folder_path = (REPO_DIR / config['input_path']).resolve()
     
 output_folder_path.mkdir(parents=True, exist_ok=True)
 
-program_config = config.get('0_download_sharadar_data', {})
+SHARADAR_CONFIG = REPO_DIR / 'config' / '0_Sharadar_config.yml'
+if SHARADAR_CONFIG.is_file():
+    with open(SHARADAR_CONFIG, 'r') as f:
+        program_config = (yaml.safe_load(f) or {}).get('0_download_sharadar_data', {})
+else:
+    program_config = config.get('0_download_sharadar_data', {})
 
 
 # --- NEW: Retry Configuration ---

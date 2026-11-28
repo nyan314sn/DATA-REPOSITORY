@@ -1,4 +1,7 @@
 #!/bin/bash
+# Run from this file's folder (the repository root), wherever it is started from.
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+mkdir -p logs
 LOG_FILE="logs/run_$(date +%Y%m%d_%H%M%S).log"
 echo "Starting DATA-REPOSITORY at $(date)" | tee "$LOG_FILE"
 echo "=====================================" | tee -a "$LOG_FILE"
