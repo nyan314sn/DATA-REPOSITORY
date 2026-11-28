@@ -1,0 +1,6 @@
+{
+ "updated_at": "2026-11-27T22:51:57",
+ "ciks": 26253,
+ "source": "1_WRDS raw files: crsp/security_info, crsp/ccm_link, comp/company",
+ "note": "Kept data (tracked in git): grows only, never regenerate from scratch."
+}

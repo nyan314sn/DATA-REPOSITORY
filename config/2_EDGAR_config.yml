@@ -49,8 +49,10 @@ universe:
   # SEC data alone cannot see listings that ended before ~2005 (they predate electronic
   # 8-A12B / Form 25 filings): measured 2026-11-27, the SEC rule finds only 68% of the
   # companies CRSP shows as ever listed that have reports on EDGAR. CRSP fills that gap.
-  use_crsp_history: true         # add every CIK CRSP shows on a US exchange. Uses the 1_WRDS files;
-                                 # if they are missing, step 2 warns and uses the SEC rule alone.
+  use_crsp_history: true         # add every CIK CRSP shows on a US exchange. Read from the 1_WRDS
+                                 # files when present (and merged into the kept copy
+                                 # Input_Folder/2_EDGAR/crsp_listed_ciks.csv, which only grows);
+                                 # from the kept copy when they are not.
   crsp_listed_exchanges: [N, A, Q, R, B, I]          # NYSE, NYSE American, Nasdaq, Arca, Cboe BZX, IEX
   exclude_sic: []                # e.g. ["6770"] to drop blank-check shells (SPACs)
 

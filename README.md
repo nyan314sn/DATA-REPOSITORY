@@ -17,6 +17,11 @@ projects consume.
 - `config/local_config.yml` holds shared paths; each source has its own config file.
 - Raw data is stored exactly as delivered; cleaning happens in separate scripts.
 - Credentials live in `.env` one directory above this repository (never committed).
+- `Input_Folder/` holds data we keep and never regenerate from scratch, e.g.
+  `Input_Folder/2_EDGAR/crsp_listed_ciks.csv` (CRSP listing history that keeps the EDGAR
+  universe survivorship-free after WRDS access ends); tracked in git as a backup.
+- Not rebuildable once WRDS access ends: `Output_Folder/1_WRDS/raw/` (incl. `_archive/`) and
+  the `Input_Folder` copy above. Back these up to a second location.
 
 ## Running
 

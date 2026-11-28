@@ -25,7 +25,9 @@ data/
 old/
 logs/
 Output_Folder/
-Input_Folder/
+# Input_Folder: ignored except the kept data that belongs in the repository
+Input_Folder/*
+!Input_Folder/2_EDGAR/
 
 # Log files
 *.log
