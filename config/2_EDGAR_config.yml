@@ -1,0 +1,66 @@
+# =====================================================================
+# SEC EDGAR downloads  (2_EDGAR/)
+# =====================================================================
+# Run in order (each step can be rerun; nothing is re-downloaded unnecessarily):
+#   1-download_bulk.py      submissions.zip, companyfacts.zip, company_tickers_exchange.json
+#   2-build_universe.py     which companies (all US-listed, incl. delisted via CRSP history)
+#   3-build_manifest.py     which filings (forms below) for those companies
+#   4-download_filings.py   download the filings in the manifest (resumable)
+#
+# Contact header: SEC requires a name and email on every request. Put it in the .env one
+# directory above the repository:   SEC_USER_AGENT=Your Name your.email@example.com
+# Paths (output_path) come from config/local_config.yml.
+#
+# Output:  Output_Folder/2_EDGAR/raw/bulk/      bulk files exactly as delivered
+#          Output_Folder/2_EDGAR/raw/filings/   <cik>/<accession>_<form>_<document>.gz
+#          Output_Folder/2_EDGAR/meta/          universe, manifest, logs
+
+settings:
+  output_folder: "2_EDGAR"
+  user_agent_env: SEC_USER_AGENT
+  max_requests_per_second: 8     # SEC's limit is 10 per second per user; stay below it
+  threads: 6                     # parallel downloads (all share the rate limit above)
+  retry_waits: [10, 30, 60, 120] # seconds to wait on 429 / 5xx / network errors
+
+# Bulk files SEC rebuilds every night. Re-downloaded only when SEC's copy is newer.
+# Not archived: every XBRL fact and filing carries its own filing date, so history is
+# preserved inside the data.
+bulk_files:
+  submissions:                   # every company's metadata + full filing history (~1.5 GB)
+    url: https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip
+    file: submissions.zip
+  companyfacts:                  # every XBRL fact every company has reported (~1.4 GB)
+    url: https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip
+    file: companyfacts.zip
+  company_tickers_exchange:      # current ticker / exchange per CIK
+    url: https://www.sec.gov/files/company_tickers_exchange.json
+    file: company_tickers_exchange.json
+
+universe:
+  # Standalone (SEC data only): a company is in the universe if it is listed now OR has ever
+  # filed a form that only exchange-listed companies file. SEC records only the *current*
+  # exchange; the listing/delisting forms keep delisted companies in (no survivorship bias).
+  sec_listed_exchanges: [NYSE, Nasdaq, CBOE, TXSE]   # SEC "exchanges" values that count as listed
+  listing_evidence_forms: [8-A12B, 8-A12B/A,         # registration of securities on an exchange
+                           25-NSE, 25-NSE/A, 25, 25/A, # removal from an exchange (delisting)
+                           8-K12B, 8-K12B/A]          # successor company taking over a listing
+  # 8-A12G (Section 12(g) registration) is left out: before 2006 Nasdaq companies used it,
+  # but so do over-the-counter companies.
+  # SEC data alone cannot see listings that ended before ~2005 (they predate electronic
+  # 8-A12B / Form 25 filings): measured 2026-11-27, the SEC rule finds only 68% of the
+  # companies CRSP shows as ever listed that have reports on EDGAR. CRSP fills that gap.
+  use_crsp_history: true         # add every CIK CRSP shows on a US exchange. Uses the 1_WRDS files;
+                                 # if they are missing, step 2 warns and uses the SEC rule alone.
+  crsp_listed_exchanges: [N, A, Q, R, B, I]          # NYSE, NYSE American, Nasdaq, Arca, Cboe BZX, IEX
+  exclude_sic: []                # e.g. ["6770"] to drop blank-check shells (SPACs)
+
+filings:
+  # Annual and quarterly reports, including small-business, transition and foreign-issuer
+  # versions, and their amendments (restatements are filed as amendments).
+  # Form names exactly as EDGAR writes them: the pre-2009 small-business forms have no
+  # hyphen (10KSB, 10QSB, 10KSB40, 10KT405). Late-filing notices (NT 10-K ...) are excluded.
+  forms: [10-K, 10-K/A, 10-K405, 10-K405/A, 10-KT, 10-KT/A, 10KT405, 10KT405/A,
+          10KSB, 10KSB/A, 10KSB40, 10KSB40/A,
+          10-Q, 10-Q/A, 10-QT, 10-QT/A, 10QSB, 10QSB/A,
+          20-F, 20-F/A, 40-F, 40-F/A]
+  start_date: null               # e.g. "2000-01-01"; null = all history on EDGAR (1993+)

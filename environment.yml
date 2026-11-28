@@ -1,4 +1,4 @@
-name: wrds_env
+name: data_repo_env
 channels:
   - conda-forge
 dependencies:
