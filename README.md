@@ -7,7 +7,7 @@ projects consume.
 
 | Folder | What it holds | Config | Output |
 |---|---|---|---|
-| `0_Sharadar/` | Sharadar (Nasdaq Data Link) download | `config/0_Sharadar_config.yml` | `Output_Folder/0_Sharadar_Data/` |
+| `0_Sharadar/` | Sharadar (Nasdaq Data Link) download | `config/0_Sharadar_config.yml` | `Output_Folder/0_Sharadar/raw/` (+ summary .xlsx in `Output_Folder/0_Sharadar/`) |
 | `1_WRDS/` | WRDS download (Compustat, CRSP, IBES, Fama-French, ...) and, later, WRDS-specific cleaning | `config/1_WRDS_config.yml` | `Output_Folder/1_WRDS/raw/`, `staged/` |
 | `9_Integrate/` | Cross-source links and research panels | | `Output_Folder/9_Integrate/` |
 | `common/` | Shared helpers | | |

@@ -324,7 +324,7 @@ else:
             if not csv_file_list:
                 print("No CSV files found to process. Make sure files were unzipped.")
             else:
-                writer =pd.ExcelWriter( output_folder_path.joinpath("0_Sharadar_Data_sample.xlsx"), engine='xlsxwriter')
+                writer =pd.ExcelWriter( DOWNLOAD_DIR.parent.joinpath("0_Sharadar_Data_sample.xlsx"), engine='xlsxwriter')
                 for csv in csv_file_list:
                     old_csv = DOWNLOAD_DIR.joinpath(csv)
                     var = "_".join( csv.split("_")[:-1] )
@@ -337,7 +337,7 @@ else:
                     df.to_parquet( DOWNLOAD_DIR.joinpath( var+ ".parquet"))
 
                     if var == indicator_file_name:
-                        df.set_index(["table","indicator"]).sort_index().to_excel(output_folder_path.joinpath( "0_Sharadar_Data_descriptions.xlsx"))
+                        df.set_index(["table","indicator"]).sort_index().to_excel(DOWNLOAD_DIR.parent.joinpath("0_Sharadar_Data_descriptions.xlsx"))
 
                     sheetname =  var.replace("SHARADAR_","")
                     df.head(300).to_excel(writer, sheet_name=sheetname)

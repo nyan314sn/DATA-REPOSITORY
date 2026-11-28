@@ -5,7 +5,7 @@
 # one directory above the repository.
 
 0_download_sharadar_data:
-  output_folder: "0_Sharadar_Data"
+  output_folder: "0_Sharadar/raw"   # -> Output_Folder/0_Sharadar/raw/ (summary .xlsx files in Output_Folder/0_Sharadar/)
   MAX_RETRIES: 3
   RETRY_WAIT_SECONDS: 60
   TOTAL_DOWNLOAD_TIMEOUT_MINS: 30
