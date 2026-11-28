@@ -1,6 +1,6 @@
 # North American database plan
 
-Status: agreed design, not yet built. Written 2026-11-28.
+Status: agreed design, not yet built. Written 2026-11-28; section 8.1 thresholds are starting values.
 
 ## 1. Purpose
 
@@ -194,6 +194,48 @@ Its purpose is to prove that our extraction from SEC filings reproduces Compusta
 - **Switch steps:** choose a vendor, run it in parallel with CRSP and `secd`, map its identifiers into the link table, check the overlap, then switch the adapter.
 - **Fundamentals:** graduated items continue from SEC filings. Items that are not reproducible stop at the access end date, and this is documented per item.
 
+### 6.7 Adapter contract
+
+Every source reaches the database through an adapter. The adapter's job is to deliver the tables below in exactly this shape; everything downstream reads only these tables. CRSP and Compustat are the first two adapters; SEC filings and any future price vendor are written against the same contract.
+
+**Naming rule.** Data columns use the CRSP and Compustat column names and definitions (e.g. `dlyprc`, `dlyret`, `shrout`; `saleq`, `atq`). An adapter for another source maps its fields onto those names; it never introduces new data columns.
+
+**Standard columns on every table:**
+
+| Column | Meaning |
+|---|---|
+| `security_id` / `firm_id` | Our IDs (section 6.1) |
+| `source` | The adapter that delivered the row, e.g. `crsp`, `compustat`, `sec_xbrl`, `vendor_x` |
+| `source_key` | The source's own key for the row (e.g. `permno`, `gvkey`+`iid`, accession number) |
+| `available_date` | When the value became public. Prices: the trading date. Fundamentals: the report or filing date. |
+| `known_from`, `known_to` | When this version of the value was the current one (empty `known_to` = still current). Only where versions exist. |
+| `build_id` | Which build produced the row |
+
+**Tables an adapter delivers:**
+
+| Table | Key | Content (CRSP / Compustat column names) |
+|---|---|---|
+| `security_attributes` | `security_id`, `valid_from` | Dated security attributes: `ticker`, `tradingsymbol`, `cusip`, `cusip9`, `primaryexch`, `exchangetier`, `sharetype`, `securitytype`, `securitysubtype`, `shareclass`, `securitynm`, `issuernm`, `siccd`, `naics`, `usincflg`, `tradingstatusflg`, `valid_to` |
+| `firm_attributes` | `firm_id`, `valid_from` | Dated company attributes: `conm`, `cik`, `sic`, `naics`, GICS (`gsector`, `ggroup`, `gind`, `gsubind`), `state`, `fic`, `costat`, `valid_to` |
+| `links` | entity, our ID, source system, `valid_from` | Mapping from our IDs to source keys, with `valid_to`, `link_method` and `link_quality` |
+| `daily_prices` | `security_id`, `dlycaldt` | `dlyprc`, `dlyopen`, `dlyhigh`, `dlylow`, `dlyclose`, `dlybid`, `dlyask`, `dlyret`, `dlyretx`, `dlyreti`, `dlyvol`, `shrout`, `dlycap`, `dlyfacprc`, `dlycumfacpr`, `dlycumfacshr`, `dlyorddivamt`, `dlynonorddivamt`, and the flags `dlyprcflg`, `dlyretmissflg`, `dlydelflg` |
+| `distributions` | `security_id`, `disexdt`, `disseqnbr` | Dividends, splits and spin-offs: `distype`, `disdetailtype`, `disdivamt`, `disfacpr`, `disfacshr`, `disdeclaredt`, `disrecorddt`, `dispaydt`, and the received security as our `security_id` |
+| `delistings` | `security_id`, `delistingdt` | `delactiontype`, `delreasontype`, `delstatustype`, `delret`, `deldtprc`, successor as our `security_id` / `firm_id` |
+| `events` | `event_id` | Our event type (section 6.1.3), date, old and new IDs, and the vendor's original codes |
+| `fundamentals` | `firm_id`, `datadate`, frequency (A/Q), item, `known_from` | One row per item value, using Compustat item names (`sale`, `saleq`, ...), with `fyear`/`fyearq`, `fqtr`, `fyr`, `curcd`/`curcdq` |
+
+Wide `funda`-like and `fundq`-like tables (one column per item) are built from `fundamentals` as convenience views.
+
+**Rules for every adapter:**
+
+1. **Units and conventions are CRSP's and Compustat's.** Prices in currency units per share; `shrout` in thousands of shares, as in CRSP; fundamentals in millions of the reporting currency, per-share items in currency units, as in Compustat; Compustat sign conventions. The adapter converts; the database never does.
+2. **Currency is recorded, not converted** (`curcd`). Canadian companies keep their reporting currency.
+3. **Missing is empty, never zero.** A value the source does not provide is null, with the CRSP flag where one exists (e.g. `dlyretmissflg`).
+4. **Types:** dates as dates, identifiers as text (leading zeros kept), numbers as 64-bit floats or integers.
+5. **Nothing is dropped silently.** Every source row is either delivered or listed in the adapter's report with the reason.
+6. **Deterministic:** the same raw input always gives the same output.
+7. **Each adapter writes a report:** rows in, rows out, rows rejected by reason, and value ranges per column.
+
 ## 7. Storage and code layout
 
 ```
@@ -213,20 +255,73 @@ Output_Folder/Processed/warehouse.duckdb           SQL views over it
 
 | Step | Delivers | Check before moving on |
 |---|---|---|
-| 0. Commit raw-download work | Clean starting point | All downloaders run from `update_all.py` |
-| 1. Identifier and link table | `securities`, `firms`, `links` | Link coverage by method; unlinked securities; conflicting links |
-| 2. Daily price panel | CRSP + delisting returns, `secd` extension | `secd` vs CRSP returns on the overlap, per security |
+| 0. Commit raw-download work | Clean starting point | Done (2026-11-28) |
+| 1. Identifier registry and link table | `securities`, `firms`, `links`, `events` | Section 8.1 |
+| 2. Daily price panel | CRSP + delisting returns, `secd` extension | Section 8.1 |
 | 3. Item catalog | Every Compustat item with definition, fill rate, mapping, class | Every item classified |
-| 4. Fundamentals | Compustat values with availability dates | Availability date present; inactive firms kept |
-| 5. Extraction practice loop | Versioned rules, scorecard per item | Starts after steps 1 and 3; runs continuously |
+| 4. Fundamentals | Compustat values with availability dates | Section 8.1 |
+| 5. Extraction practice loop | Versioned rules, scorecard per item | Section 8.1; runs continuously |
 | 6. Continuity checklist | Vendor requirements, switch steps, graduated items | Reviewed before any loss of access |
 
 Step 5 needs only steps 1 and 3, so it can run alongside steps 2 and 4.
 
+### 8.1 Check thresholds
+
+These are starting values. They are reviewed after each step's first build, and every change is recorded in section 10.
+
+**Step 1: identifier registry and links**
+
+| Check | Pass if |
+|---|---|
+| Every CRSP `permno` and every Compustat (`gvkey`, `iid`) has a `security_id`; every `gvkey` and every unlinked `permco` has a `firm_id` | 100% |
+| IDs are unique, and every ID records its origin key and reason | 100% |
+| Rebuilding the registry from raw data reproduces every existing ID | 100% |
+| Securities with two primary links (or two companies) at the same date | 0 |
+| CRSP US common stocks linked to a Compustat company, by market value, from 1980 on | ≥ 97% |
+| The same, by number of securities | ≥ 90%; every unlinked security is listed with its likely reason |
+| CRSP mergers that name a successor (`delpermno`), and CRSP spin-offs that name the new security (`dispermno`), turned into `events` | 100% |
+
+**Step 2: daily price panel**
+
+| Check | Pass if |
+|---|---|
+| CRSP rows carried over unchanged (prices, returns, shares) | 100% |
+| CRSP delistings with a delisting return carried into `delistings` | 100% |
+| Securities active at CRSP's last date that are found in Compustat `secd` | ≥ 98% |
+| Overlap test, per security, over CRSP's last 12 months: `secd` close vs CRSP price within 0.5% | ≥ 99% of days |
+| Overlap test, per security: `secd`-computed daily return vs CRSP `dlyret` within 0.10 percentage points | ≥ 99% of days |
+| Securities failing either overlap test | Not spliced; listed in the report |
+| Equal-weighted market return from `secd` vs from CRSP on the overlap (correlation) | ≥ 0.999 |
+| Post-CRSP delisting returns that are approximations | 100% flagged |
+
+**Step 4: fundamentals**
+
+| Check | Pass if |
+|---|---|
+| Rows match raw `funda`/`fundq` after the standard filters | Exactly |
+| Rows with an `available_date` | 100% (filled from `rdq`, the EDGAR filing date, or a flagged fallback of period end + 90 days) |
+| Share of quarterly rows whose `available_date` is a real report or filing date, not the fallback, from 1990 on | ≥ 95% |
+| Inactive companies present | All of them |
+
+**Step 5: extraction practice loop**
+
+| Check | Pass if |
+|---|---|
+| A value "matches" Compustat | Within 0.5% of the Compustat value, or within 0.1 (i.e. $0.1 million), whichever is larger; signs agree |
+| An item "graduates" (may continue alone after Compustat) | A value is found for ≥ 95% of company-periods where Compustat has one, and ≥ 95% of those match, in each of the last 3 fiscal years |
+| A new rule version is accepted | No graduated item's match rate falls by more than 0.5 percentage points |
+| Hand-checked sample (answer key) for text-based items | At least 200 company-years across decades and industries before any text-based item can graduate |
+
+**Continuity (step 6)**
+
+| Check | Pass if |
+|---|---|
+| Replacement price vendor runs in parallel before the switch | ≥ 3 months, passing the step-2 overlap tests against CRSP or `secd` |
+
 ## 9. Open decisions
 
 1. Default research universe filter (e.g. US common stocks on major exchanges). Storage keeps everything either way.
-2. Match tolerances for the extraction scorecard, and the score at which an item graduates.
+2. Review the starting thresholds in section 8.1 after each step's first build.
 
 ## 10. Decisions made
 
@@ -240,4 +335,6 @@ Step 5 needs only steps 1 and 3, so it can run alongside steps 2 and 4.
 | 2026-11-28 | Extraction from SEC filings is tested against Compustat continuously, with versioned rules |
 | 2026-11-28 | ID format: `<ticker at introduction>-<year of introduction>-<4-character code>`; code calculated from the origin key (reproducible); `NONE` when no ticker is known |
 | 2026-11-28 | Event rules: securities follow CRSP, companies follow Compustat; events are dated records linking old and new IDs |
+| 2026-11-28 | Adapter contract (section 6.7): data columns use CRSP and Compustat names, units and conventions; every row carries `source`, `source_key`, `available_date` |
+| 2026-11-28 | Starting check thresholds (section 8.1) |
 | 2026-11-28 | Code layout: `scripts/sources/`, `scripts/databases/north_america/`, `scripts/warehouse/`, `scripts/access/`; processed data in `Output_Folder/Processed/` |
