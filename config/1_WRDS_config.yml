@@ -71,6 +71,23 @@ comp:
   ref_codes:                   # all code lookup tables -> ref_codes/r_*.parquet
     table_pattern: comp.r_*
 
+  # ---------------- Identifier and event history (for our ID registry) ----------------
+  # comp.names / comp.security / comp.namesd hold only CURRENT identifiers (one row each);
+  # their history builds up in raw/_archive/ as WRDS updates them. Ticker/CUSIP history
+  # before that comes from CRSP security_info.
+  sec_history:                 # dated exchange, exchange tier and PRIMARY-ISSUE history (US/CAN);
+    table: comp.sec_history    # our subscription returns no ticker/CUSIP items here
+  namesd:                      # one row per security: current name, ticker, CUSIP, CIK
+    table: comp.namesd
+  co_hgic:                     # company GICS history (dated)
+    table: comp.co_hgic
+  sec_idhist:                  # security identifier history: returned 0 rows (2026-11-28),
+    enabled: false             # probably not in our subscription
+    table: comp.sec_idhist
+  co_acthist:                  # corporate action history (acquirer gvkey, old/new names):
+    enabled: false             # returned 0 rows (2026-11-28), probably not in our subscription
+    table: comp.co_acthist
+
   # ---------------- Daily prices, short interest, segments (North America) ----------------
   secd:                        # daily prices 1983-12 -> today: prccd (raw), ajexdi (split factor),
     table: comp.secd           # trfd (total-return factor), dividends. Fills the CRSP lag.
@@ -134,6 +151,8 @@ crsp:
     table: crsp.stksecurityinfohist
   delistings:                  # delisting dates, reasons and delisting returns
     table: crsp.stkdelists
+  distributions:               # distribution events: dividends, splits, spin-offs; dispermno/dispermco
+    table: crsp.stkdistributions  # name the security received (parent -> spin-off link)
   dsf_v2:                      # daily stock file 1925-12 -> last annual update: dlyret (total return,
     table: crsp.dsf_v2         # split/dividend adjusted), dlyprc (raw), dlycumfacpr / dlycumfacshr
     partition_by_year: dlycaldt
