@@ -1,0 +1,211 @@
+# =====================================================================
+# WRDS downloads  (1_WRDS/1-download_WRDS_data.py)
+# =====================================================================
+# Username comes from env var WRDS_USERNAME; password from pgpass (see script docstring).
+# Paths (output_path) come from config/local_config.yml.
+# Updates are incremental: each file's WRDS "Updated" date and a server-side fingerprint are
+# kept in Output_Folder/1_WRDS/_manifest.json; only new or changed files are downloaded, and
+# the previous version of a changed file is moved to raw/_archive/<WRDS date>/.
+# --check reports what changed without downloading; --dry-run previews without connecting;
+# --overwrite forces a re-pull.
+#
+# Every top-level key other than `settings` is a WRDS library; files for it land in
+# Output_Folder/1_WRDS/raw/<library>/.
+#
+# Dataset forms:
+#   table: lib.table            + optional columns: [...], where: "...", partition_by_year: <date col>
+#   table_pattern: lib.prefix*  every matching table -> <name>/<table>.parquet
+#   sql: "SELECT ..."           custom query; %(start)s / %(end)s from start_date / end_date
+# Set `enabled: false` to keep a definition without pulling it.
+# Rule: when a daily version of a dataset is pulled, its monthly counterpart is not
+# (monthly is derived from daily in processing). Exceptions are marked below.
+
+settings:
+  output_folder: "1_WRDS"      # -> Output_Folder/1_WRDS/raw/<library>/...
+  chunksize: 100000            # default rows per chunk; wide tables override per dataset
+  verify_counts: true          # fail (and keep the old file) if downloaded rows != WRDS count
+  # Identifier/descriptor columns that hold *current* values repeated on every historical
+  # row (Compustat header fields). If only these change, a year file is re-pulled (raw stays
+  # exactly as WRDS delivers) but the old copy is not archived. Applies by default to
+  # year-split datasets; override per dataset with `identifier_columns: [...]` ([] = off).
+  identifier_columns: [conm, conml, tic, cusip, cik, isin, sedol, exchg, loc, fic]
+  pause_seconds: 1            # pause after each file that queried WRDS (shared server courtesy)
+  retry_waits: [30, 120, 300]  # on a dropped connection / server error: wait, reconnect, retry
+                               # (SQL errors such as a bad column name are not retried)
+  # Partitioned datasets: start_year / end_year are optional; by default the range is
+  # looked up on each run as the earliest/latest year in WRDS (with the dataset's filter).
+  start_date: "1900-01-01"     # only used by `sql:` datasets
+  end_date: "2099-12-31"
+
+# ---------------------------------------------------------------------
+# Compustat North America (library: comp)
+# ---------------------------------------------------------------------
+comp:
+  # ---------------- Core: fundamentals, all columns, one file per year ----------------
+  # Standard filters remove duplicate presentations of the same firm-period.
+  funda:                      # -> funda/funda_YYYY.parquet  (~600k rows x 949 cols total)
+    table: comp.funda
+    where: "indfmt='INDL' AND datafmt='STD' AND popsrc='D' AND consol='C'"
+    partition_by_year: datadate
+    chunksize: 20000           # wide table: keeps each chunk to a few hundred MB in memory
+  fundq:                       # -> fundq/fundq_YYYY.parquet  (~2.1M rows x 648 cols total)
+    table: comp.fundq
+    where: "indfmt='INDL' AND datafmt='STD' AND popsrc='D' AND consol='C'"
+    partition_by_year: datadate
+    chunksize: 30000
+
+  # ---------------- Reference: lookup / identifier tables ----------------
+  company:                     # static company info: SIC, NAICS, GICS, state, status
+    table: comp.company
+  security:                    # security master (ticker, CUSIP, exchange, issue type)
+    table: comp.security
+  names:                       # annual name file (gvkey <-> ticker/CUSIP/name, year ranges)
+    table: comp.names
+  namesq:                      # quarterly name file
+    table: comp.namesq
+  index_constituents:          # S&P index constituent history
+    table: comp.indexcst_his
+  ref_codes:                   # all code lookup tables -> ref_codes/r_*.parquet
+    table_pattern: comp.r_*
+
+  # ---------------- Daily prices, short interest, segments (North America) ----------------
+  secd:                        # daily prices 1983-12 -> today: prccd (raw), ajexdi (split factor),
+    table: comp.secd           # trfd (total-return factor), dividends. Fills the CRSP lag.
+    partition_by_year: datadate  # rows dated in the future are declared dividends (no price)
+  short_interest:              # short interest per security, roughly twice a month
+    table: comp.sec_shortint
+    partition_by_year: datadate
+  segments:                    # business / geographic / customer segments -> segments/seg_*.parquet
+    table_pattern: comp.seg_*
+
+  # ---------------- Compustat Global (non-North-American firms, from 1987) ----------------
+  # Same library (comp), different tables and filters: datafmt='HIST_STD', popsrc='I'.
+  # Values are in each firm's reporting currency (curcd) -- convert with g_exrt_mth when processing.
+  # Net income is `nicon` (no `ni`); shares/prices are not in g_funda -- use g_secm.
+  g_funda:                     # -> g_funda/g_funda_YYYY.parquet  (~840k rows x 444 cols with filter)
+    table: comp.g_funda
+    where: "indfmt='INDL' AND datafmt='HIST_STD' AND popsrc='I' AND consol='C'"
+    partition_by_year: datadate
+    chunksize: 30000
+  g_fundq:                     # quarterly / semiannual (~4.2M rows x 381 cols before filter)
+    table: comp.g_fundq
+    where: "indfmt='INDL' AND datafmt='HIST_STD' AND popsrc='I' AND consol='C'"
+    partition_by_year: datadate
+    chunksize: 40000
+  g_company:                   # static company info incl. country (loc), GICS, SIC
+    table: comp.g_company
+  g_security:                  # security master (ISIN, SEDOL, exchange)
+    table: comp.g_security
+  g_names:                     # name file
+    table: comp.g_names
+  g_secm:                      # monthly prices / shares / returns (~11M rows) -- for market cap
+    table: comp.g_secm
+    partition_by_year: datadate
+  g_exrt_dly:                  # daily exchange rates (for currency conversion)
+    table: comp.g_exrt_dly
+    partition_by_year: datadate
+  g_exrt_mth:                  # monthly FX -- superseded by g_exrt_dly (daily-over-monthly rule)
+    enabled: false
+    table: comp.g_exrt_mth
+  g_currency:                  # currency code reference
+    table: comp.g_currency
+  g_secd:                      # daily prices (~321M rows) -- very large; enable deliberately
+    enabled: false
+    table: comp.g_secd
+    partition_by_year: datadate
+
+# ---------------------------------------------------------------------
+# CRSP (library: crsp)
+# CRSP moved to a new format ("CIZ", tables *_v2 / stk*). The legacy tables
+# (msf, dsf, msenames, msedelist, stocknames) stopped updating in Feb 2025.
+# Your subscription appears to update CRSP annually (last refresh 2026-02-06).
+# ---------------------------------------------------------------------
+crsp:
+  ccm_link:                    # CRSP-Compustat link history, unfiltered (filter at merge time)
+    table: crsp.ccmxpf_lnkhist
+  msf_v2:                      # monthly stock file -- superseded by dsf_v2 (daily-over-monthly rule)
+    enabled: false
+    table: crsp.msf_v2
+    partition_by_year: mthcaldt
+  security_info:               # security history: share type, exchange, ticker, CUSIP over time
+    table: crsp.stksecurityinfohist
+  delistings:                  # delisting dates, reasons and delisting returns
+    table: crsp.stkdelists
+  dsf_v2:                      # daily stock file 1925-12 -> last annual update: dlyret (total return,
+    table: crsp.dsf_v2         # split/dividend adjusted), dlyprc (raw), dlycumfacpr / dlycumfacshr
+    partition_by_year: dlycaldt
+
+  # ---------------- Market and S&P 500 index returns ----------------
+  index_daily:                 # value-/equal-weighted market returns, S&P 500 return (successor of dsi)
+    table: crsp.wrds_dailyindexret_query
+  sp500_daily:                 # S&P 500 index level and returns
+    table: crsp.dsp500_v2
+  index_monthly:               # superseded by index_daily (daily-over-monthly rule)
+    enabled: false
+    table: crsp.wrds_monthlyindexret_query
+  sp500_monthly:               # superseded by sp500_daily
+    enabled: false
+    table: crsp.msp500_v2
+  sp500_constituents:          # S&P 500 membership history (permno, start/end dates)
+    table: crsp.msp500list_v2
+
+  # ---------------- CRSP Survivor-Bias-Free Mutual Funds (refreshed ~monthly) ----------------
+  # Fund-level ID: crsp_fundno (share class); portfolio-level: crsp_portno (see mf_portnomap).
+  mf_daily_nav_ret:            # daily NAV and returns
+    table: crsp.daily_nav_ret
+    partition_by_year: caldt
+  mf_monthly_tna_ret_nav:      # EXCEPTION to daily-over-monthly: monthly TNA (fund size) is not in the
+    table: crsp.monthly_tna_ret_nav  # daily file, and monthly returns start decades before daily
+    partition_by_year: caldt
+  mf_dividends:                # fund distributions
+    table: crsp.dividends
+  mf_summary:                  # quarterly characteristics: asset mix, expense ratio, turnover, ...
+    table: crsp.fund_summary2
+    partition_by_year: caldt
+  mf_names:                    # fund names / identifiers over time
+    table: crsp.fund_names
+  mf_hdr_hist:                 # historical identification information
+    table: crsp.fund_hdr_hist
+  mf_style:                    # style / objective codes over time
+    table: crsp.fund_style
+  mf_fees:                     # expense ratio, management fee, 12b-1 over time
+    table: crsp.fund_fees
+  mf_front_load:
+    table: crsp.front_load
+  mf_rear_load:
+    table: crsp.rear_load
+  mf_flows:                    # fund flows
+    table: crsp.fund_flows
+  mf_portnomap:                # crsp_fundno <-> crsp_portno mapping
+    table: crsp.portnomap
+  mf_holdings_co_info:         # security info for holdings
+    table: crsp.holdings_co_info
+  mf_holdings:                 # portfolio holdings -- very large; enable deliberately
+    enabled: false
+    table: crsp.holdings
+    partition_by_year: report_dt
+
+# ---------------------------------------------------------------------
+# Fama-French (library: ff) -- from Ken French's website, refreshed by WRDS
+# ---------------------------------------------------------------------
+ff:
+  factors:                     # 3-factor + momentum + risk-free (monthly, daily), 5-factor, China
+    table_pattern: ff.*factors*  # -> factors/factors_monthly.parquet, fivefactors_daily.parquet, ...
+    # EXCEPTION to daily-over-monthly: monthly factors are built from monthly portfolio returns
+    # and are not exactly the compounded daily factors; both are tiny.
+
+# ---------------------------------------------------------------------
+# I/B/E/S analyst estimates (library: ibes) -- US EPS summary level, not detail
+# ---------------------------------------------------------------------
+ibes:
+  statsum_epsus:               # consensus EPS forecasts by statistical period, with actuals
+    table: ibes.statsum_epsus
+    partition_by_year: statpers
+  actu_epsus:                  # reported actual EPS (unadjusted)
+    table: ibes.actu_epsus
+  price_targets:               # price target consensus
+    table: ibes.ptgsum
+  recommendations:             # buy/hold/sell recommendation consensus
+    table: ibes.recdsum
+  ibes_crsp_link:              # IBES ticker <-> CRSP permno, dated, with match score
+    table: wrdsapps.ibcrsphist

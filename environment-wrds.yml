@@ -1,0 +1,14 @@
+name: wrds_env
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pandas
+  - pyarrow
+  - pyyaml
+  - python-dotenv
+  - sqlalchemy<2.1
+  - psycopg2
+  - pip
+  - pip:
+      - wrds
